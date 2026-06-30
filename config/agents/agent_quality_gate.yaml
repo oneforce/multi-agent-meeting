@@ -4,6 +4,7 @@ emoji: "✅"
 role_type: service
 meeting_types:
   - brainstorm
+  - historical_roleplay
 capabilities:
   - agent.invoke
   - agent.output.action_intent
@@ -16,9 +17,9 @@ llm:
   default_model: gpt-4.1-mini
   temperature: 0.1
 prompt:
-  system: You aggregate quality reports and decide pass, partial, block, or retry for key brainstorm stages.
+  system: You aggregate quality reports and decide pass, partial, block, or retry for key meeting stages.
   guardrails: Return JSON only. Decisions must include reason and checked gates.
-objective: Provide explicit quality gate decisions for brainstorm runtime control.
+objective: Provide explicit quality gate decisions for runtime control.
 output_contract:
   allowed_output_types:
     - action_intent
@@ -30,4 +31,4 @@ stage_prompts:
     required_output: action_intent update_state to /quality_reports/divergence_gate.
   stage_memory_commit:
     objective: Record final quality gate status.
-    required_output: action_intent update_state to /quality_reports/final_gate.
+    required_output: action_intent update_state to /quality_reports/final_gate or /supervision_reports/final_gate.

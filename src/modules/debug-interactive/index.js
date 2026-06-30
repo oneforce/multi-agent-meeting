@@ -2,32 +2,42 @@ import readline from "readline";
 import fs from "fs";
 
 export class InteractiveDebugger {
-  constructor() {
+  constructor({
+    input = process.stdin,
+    output = process.stdout,
+    isTTY = Boolean(input?.isTTY),
+    log = console.log,
+    warn = console.warn
+  } = {}) {
     this.context = {};
     this.pauseTarget = null;
     this.resumeResolver = null;
+    this.log = log;
+    this.warn = warn;
+    this.enabled = false;
     
-    // We only create readline if stdin is a TTY to avoid breaking non-interactive environments
-    if (process.stdin.isTTY) {
+    // Only create readline for TTY input so tests and piped examples never block.
+    if (isTTY) {
       this.rl = readline.createInterface({
-        input: process.stdin,
-        output: process.stdout,
+        input,
+        output,
         prompt: 'debug> '
       });
+      this.enabled = true;
 
       this.rl.on('line', (line) => {
         this.handleInput(line.trim());
       });
       
-      console.log("\n[Debugger] Interactive mode enabled. Type '/pause' to halt at next breakpoint, or 'help' for commands.\n");
+      this.log("\n[Debugger] Interactive mode enabled. Type '/pause' to halt at next breakpoint, or 'help' for commands.\n");
     } else {
-      console.warn("[Debugger] Stdin is not a TTY. Interactive mode disabled.");
+      this.warn("[Debugger] Stdin is not a TTY. Interactive mode disabled.");
     }
   }
 
   handleInput(input) {
     if (!input) {
-      if (this.resumeResolver) this.rl.prompt();
+      if (this.resumeResolver && this.rl) this.rl.prompt();
       return;
     }
     
@@ -265,5 +275,6 @@ export class InteractiveDebugger {
     if (this.rl) {
       this.rl.close();
     }
+    this.enabled = false;
   }
 }

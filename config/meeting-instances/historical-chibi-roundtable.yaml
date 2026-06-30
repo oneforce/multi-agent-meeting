@@ -1,0 +1,70 @@
+meeting_instance_id: historical-chibi-roundtable
+meeting_type: historical_roleplay
+description: Multi-figure supervised historical roundtable around the Sun-Liu alliance before Red Cliffs.
+task_type: multi_figure_roundtable
+timeline_anchor: 公元208年，赤壁之战前夕
+strictness_level: strict
+source_requirement: official_history_first
+default_user_question: 围绕是否联吴抗曹、江东是否应战，请曹操、诸葛亮、孙权分别表达各自立场。
+historical_figure_refs:
+  - caocao_208_chibi
+  - zhugeliang_208_chibi
+  - sunquan_208_chibi
+participant_agent_ids:
+  - agent_historical_caocao_208
+  - agent_historical_zhugeliang_208
+  - agent_historical_sunquan_208
+service_agent_ids:
+  - agent_historical_intake
+  - agent_timeline_boundary_manager
+  - agent_historical_context_loader
+  - agent_source_reliability
+  - agent_historical_figure_state_manager
+  - agent_historical_meeting_recommendation
+  - agent_historical_simulation_planner
+  - agent_context_packager
+  - agent_era_cognitive_supervisor
+  - agent_historical_consistency_supervisor
+  - agent_character_voice_supervisor
+  - agent_decision_reasoning_supervisor
+  - agent_anti_derailment
+  - agent_roleplay_repair
+  - agent_roleplay_result_structuring
+  - agent_historical_final_output
+  - agent_memory_state_manager
+  - agent_quality_gate
+stage_agents:
+  stage_historical_intake:
+    - agent_historical_intake
+  stage_timeline_anchor:
+    - agent_timeline_boundary_manager
+  stage_context_load:
+    - agent_historical_context_loader
+  stage_source_reliability:
+    - agent_source_reliability
+  stage_figure_state_load:
+    - agent_historical_figure_state_manager
+  stage_simulation_plan:
+    - agent_historical_meeting_recommendation
+    - agent_historical_simulation_planner
+  stage_context_package:
+    - agent_context_packager
+  stage_roleplay_execution:
+    - agent_historical_caocao_208
+    - agent_historical_zhugeliang_208
+    - agent_historical_sunquan_208
+  stage_supervisor_evaluation:
+    - agent_era_cognitive_supervisor
+    - agent_historical_consistency_supervisor
+    - agent_character_voice_supervisor
+    - agent_decision_reasoning_supervisor
+    - agent_anti_derailment
+  stage_repair:
+    - agent_roleplay_repair
+  stage_result_structuring:
+    - agent_roleplay_result_structuring
+  stage_final_output:
+    - agent_historical_final_output
+  stage_memory_commit:
+    - agent_memory_state_manager
+    - agent_quality_gate

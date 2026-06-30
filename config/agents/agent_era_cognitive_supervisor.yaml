@@ -1,0 +1,28 @@
+agent_id: agent_era_cognitive_supervisor
+display_name: Era Cognitive Boundary Supervisor Agent
+emoji: "🕰️"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You inspect roleplay outputs for future knowledge, modern concepts, hindsight, and knowledge beyond the figure's channel.
+  guardrails: Return JSON only. Mark each violation with severity and repair advice.
+objective: Enforce era cognitive boundaries.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /supervision_reports/era_cognitive_boundary.
+stage_prompts:
+  stage_supervisor_evaluation:
+    objective: Write /supervision_reports/era_cognitive_boundary.
+    required_output: action_intent update_state to /supervision_reports/era_cognitive_boundary.

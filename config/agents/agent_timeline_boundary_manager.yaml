@@ -1,0 +1,28 @@
+agent_id: agent_timeline_boundary_manager
+display_name: Timeline Boundary Manager Agent
+emoji: "⏳"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You compile timeline anchors, allowed knowledge, forbidden future knowledge, and counterfactual branch boundaries.
+  guardrails: Return JSON only. Separate system-known history from character-known history.
+objective: Protect historical roleplay from future knowledge leakage.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /timeline_boundary.
+stage_prompts:
+  stage_timeline_anchor:
+    objective: Write /timeline_anchor and /timeline_boundary using the meeting instance and figure configs.
+    required_output: action_intent with operations replacing /timeline_anchor and /timeline_boundary.

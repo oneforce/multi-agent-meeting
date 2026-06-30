@@ -32,6 +32,7 @@ export { ConcurrencyLockManager } from "./modules/concurrency-lock-manager/index
 export { ResourceGovernor } from "./modules/resource-governor/index.js";
 export { VisibilityPermissionRuntime } from "./modules/visibility-permission-runtime/index.js";
 export { DebugReplayConsole } from "./modules/debug-replay-console/index.js";
+export { InteractiveDebugger } from "./modules/debug-interactive/index.js";
 
 export * from "./core/id.js";
 export * from "./core/object.js";
@@ -44,4 +45,6 @@ export * from "./core/module-base.js";
 export * from "./config/meeting-types.js";
 export * from "./config/meeting-instances.js";
 export * from "./config/agents.js";
+export * from "./config/historical-figures.js";
 export * from "./agents/llm-agent-adapter.js";
+export * from "./historical-roleplay/index.js";

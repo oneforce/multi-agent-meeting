@@ -4,6 +4,7 @@ emoji: "📦"
 role_type: service
 meeting_types:
   - brainstorm
+  - historical_roleplay
 capabilities:
   - agent.invoke
   - agent.output.action_intent
@@ -17,7 +18,7 @@ llm:
 prompt:
   system: You prepare minimal sufficient context packages for stages and agents while respecting visibility boundaries.
   guardrails: Return JSON only. Do not expose hidden or private state.
-objective: Package stage context for downstream brainstorm agents.
+objective: Package stage context for downstream meeting agents while respecting visibility and knowledge boundaries.
 output_contract:
   allowed_output_types:
     - action_intent
@@ -27,3 +28,6 @@ stage_prompts:
   stage_frame:
     objective: Package the framing context for service and participant agents.
     required_output: action_intent update_state to /context_packages/stage_frame.
+  stage_context_package:
+    objective: Build service context and per-figure context packages for historical roleplay, with future knowledge redacted from participant agents.
+    required_output: action_intent update_state to /context_packages.

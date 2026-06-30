@@ -1,0 +1,477 @@
+Meeting meeting_brainstorm_demo（会议启动）
+|-- Runtime Tree Stream（运行时树状日志） type:brainstorm mode:llm stages:14
+|-- Input（用户输入） goal:如何培养一个11岁孩子的专注力 constraints:不要说教化,必须贴近现代家庭生活,优先给大人容易执行的方案
+|-- stage_intake（阶段启动） turns:1 agents:agent_meeting_intake
+|  |-- stage_intake_turn_1（轮次启动） 1/1 dispatches:agent_meeting_intake
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 📝 agent_meeting_intake（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000001 state_version:0 messages:none memory:none
+|  |  |  |  |-- Message Delta（新增消息） none
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000001 routed_to:agent_meeting_intake,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000001 scope:stage:stage_intake
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/intake
+|  |  |  |  |-- Operation（操作） replace /intake value:object(keys:goal,audience,constraints,expected_output,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000002 version:1
+|  |  |     `-- Dirty Paths（状态影响路径） /intake
+|  |  `-- Turn Output（轮次输出） stage_intake_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_intake status:passed
+|  |-- Stage Output（阶段输出） stage_intake id:stage_output_000002
+|  |-- Memory（记忆提交） stage_intake id:memory_000002 type:working summary:{"completed":true,"intake":{"audience":"11岁孩子及其家庭","constraints":["不要说教化","必须贴近现代家庭生活","优先给大人容易执行的方案"],"expected_output":"多视角的家庭干预方案、可执行习惯培养计划、风险和下一步","goal":"如何培养一个11岁孩子的专注力","missing_info":[],"object_type":"educational_strategy","raw_text...
+|  `-- Stage Complete（阶段完成） stage_intake messages:1 events:1 actions:1 patches:1 state_version:1
+|-- stage_recommend（阶段启动） turns:1 agents:agent_meeting_recommendation
+|  |-- stage_recommend_turn_1（轮次启动） 1/1 dispatches:agent_meeting_recommendation
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🧭 agent_meeting_recommendation（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000002 state_version:1 messages:msg_000001 memory:memory_000002
+|  |  |  |  |-- Message Delta（新增消息） msg_000001 from:agent_meeting_intake type:action_intent action:update_state target:/intake
+|  |  |  |  |-- State Delta（新增状态） v1 from:agent_meeting_intake action:update_state paths:/intake
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000002 stage:stage_intake type:working
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000010 routed_to:agent_meeting_recommendation,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000003 scope:stage:stage_recommend
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/recommendation
+|  |  |  |  |-- Operation（操作） replace /recommendation value:object(keys:primary_type,secondary_type,rationale)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000005 version:2
+|  |  |     `-- Dirty Paths（状态影响路径） /recommendation
+|  |  `-- Turn Output（轮次输出） stage_recommend_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_recommend status:passed
+|  |-- Stage Output（阶段输出） stage_recommend id:stage_output_000005
+|  |-- Memory（记忆提交） stage_recommend id:memory_000004 type:working summary:{"completed":true,"recommendation":{"primary_type":"role_storming","rationale":"角色风暴能生成多视角的家庭干预方案（符合预期输出），六顶思考帽可系统评估想法、避免说教（符合约束）。","secondary_type":"six_thinking_hats"}}
+|  `-- Stage Complete（阶段完成） stage_recommend messages:1 events:1 actions:1 patches:1 state_version:2
+|-- stage_plan（阶段启动） turns:1 agents:agent_meeting_planner
+|  |-- stage_plan_turn_1（轮次启动） 1/1 dispatches:agent_meeting_planner
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🗺️ agent_meeting_planner（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000003 state_version:2 messages:msg_000010,msg_000001 memory:memory_000002,memory_000004
+|  |  |  |  |-- Message Delta（新增消息） msg_000010 from:agent_meeting_recommendation type:action_intent action:update_state target:/recommendation
+|  |  |  |  |-- State Delta（新增状态） v2 from:agent_meeting_recommendation action:update_state paths:/recommendation
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000004 stage:stage_recommend type:working
+|  |  |  |-- Message（消息生成） type:claim id:msg_000019 routed_to:agent_meeting_planner,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000005 scope:stage:stage_plan
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  `-- Turn Output（轮次输出） stage_plan_turn_1 messages:1 events:1 actions:0 patches:0
+|  |-- Stage Gate（阶段质量门） stage_plan status:passed
+|  |-- Stage Output（阶段输出） stage_plan id:stage_output_000008
+|  |-- Memory（记忆提交） stage_plan id:memory_000006 type:working summary:{"completed":true,"meeting_plan":null}
+|  `-- Stage Complete（阶段完成） stage_plan messages:1 events:1 actions:0 patches:0 state_version:2
+|-- stage_frame（阶段启动） turns:1 agents:agent_meeting_controller,agent_context_packager
+|  |-- stage_frame_turn_1（轮次启动） 1/1 dispatches:agent_meeting_controller,agent_context_packager
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🎛️ agent_meeting_controller（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000004 state_version:2 messages:msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006
+|  |  |  |  |-- Message Delta（新增消息） msg_000019 from:agent_meeting_planner type:claim action:update_state target:/meeting_plan
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000006 stage:stage_plan type:working
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000028 routed_to:agent_meeting_controller,agent_context_packager,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000007 scope:stage:stage_frame
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_context_packager downstream:agent_context_packager runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/ideas/problem_frame
+|  |  |  |  |-- Operation（操作） replace /ideas/problem_frame value:object(keys:challenge,audience,constraints,expected_output,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000008 version:3
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/problem_frame
+|  |  |-- 📦 agent_context_packager（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000005 state_version:3 messages:msg_000028,msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006
+|  |  |  |  |-- Message Delta（新增消息） msg_000028 from:agent_meeting_controller type:action_intent action:update_state target:/ideas/problem_frame
+|  |  |  |  |-- State Delta（新增状态） v3 from:agent_meeting_controller action:update_state paths:/ideas/problem_frame
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000038 routed_to:agent_meeting_controller,agent_context_packager,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000009 scope:stage:stage_frame
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_meeting_controller downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/context_packages/stage_frame
+|  |  |  |  |-- Operation（操作） replace /context_packages/stage_frame value:object(keys:problem,audience,constraints,expected_output,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000011 version:4
+|  |  |     `-- Dirty Paths（状态影响路径） /context_packages/stage_frame
+|  |  `-- Turn Output（轮次输出） stage_frame_turn_1 messages:2 events:2 actions:2 patches:2
+|  |-- Stage Gate（阶段质量门） stage_frame status:passed
+|  |-- Stage Output（阶段输出） stage_frame id:stage_output_000011
+|  |-- Memory（记忆提交） stage_frame id:memory_000008 type:working summary:{"completed":true,"context_package":{"audience":"11岁孩子及其家庭","constraints":["不要说教化","必须贴近现代家庭生活","优先给大人容易执行的方案"],"expected_output":"多视角的家庭干预方案、可执行习惯培养计划、风险和下一步","problem":"如何培养一个11岁孩子的专注力","raw_text":"孩子11岁，目前在上小学高年级。写作业时容易走神，经常做小动作，对非屏幕类活动缺...
+|  `-- Stage Complete（阶段完成） stage_frame messages:2 events:2 actions:2 patches:2 state_version:4
+|-- stage_constraints（阶段启动） turns:1 agents:agent_context_packager
+|  |-- stage_constraints_turn_1（轮次启动） 1/1 dispatches:agent_context_packager
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 📦 agent_context_packager（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000006 state_version:4 messages:msg_000038,msg_000028,msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006,memory_000008
+|  |  |  |  |-- Message Delta（新增消息） msg_000038 from:agent_context_packager type:action_intent action:update_state target:/context_packages/stage_frame
+|  |  |  |  |-- State Delta（新增状态） v4 from:agent_context_packager action:update_state paths:/context_packages/stage_frame
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000008 stage:stage_frame type:working
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000048 routed_to:agent_context_packager,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000011 scope:stage:stage_constraints
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:context_packages.stage_constraints
+|  |  |  |  |-- Operation（操作） replace context_packages.stage_constraints value:object(keys:problem,audience,constraints,expected_output,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000014 version:5
+|  |  |     `-- Dirty Paths（状态影响路径） context_packages.stage_constraints
+|  |  `-- Turn Output（轮次输出） stage_constraints_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_constraints status:passed
+|  |-- Stage Output（阶段输出） stage_constraints id:stage_output_000014
+|  |-- Memory（记忆提交） stage_constraints id:memory_000010 type:working summary:{"completed":true,"constraints":null}
+|  `-- Stage Complete（阶段完成） stage_constraints messages:1 events:1 actions:1 patches:1 state_version:5
+|-- stage_first_divergence（阶段启动） turns:2 agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40
+|  |-- stage_first_divergence_turn_1（轮次启动） 1/2 dispatches:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🧑‍🏫 agent_chinese_teacher_20y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000007 state_version:5 messages:msg_000048,msg_000038,msg_000028,msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000048 from:agent_context_packager type:action_intent action:update_state target:context_packages.stage_constraints
+|  |  |  |  |-- State Delta（新增状态） v5 from:agent_context_packager action:update_state paths:context_packages.stage_constraints
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000010 stage:stage_constraints type:working
+|  |  |  |-- Message（消息生成） type:claim id:msg_000057 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000013 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- 👦 agent_shanghai_boy_11y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000008 state_version:5 messages:msg_000057,msg_000048,msg_000038,msg_000028,msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000057 from:agent_chinese_teacher_20y type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000069 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000015 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/ideas/raw
+|  |  |  |  |-- Operation（操作） append /ideas/raw value:object(keys:title,theme,generation_method,description,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000017 version:6
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/raw
+|  |  |-- 😔 agent_regretful_youth_20（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000009 state_version:6 messages:msg_000069,msg_000057,msg_000048,msg_000038,msg_000028,msg_000019,msg_000010,msg_000001 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000069 from:agent_shanghai_boy_11y type:action_intent action:append_state target:/ideas/raw
+|  |  |  |  |-- State Delta（新增状态） v6 from:agent_shanghai_boy_11y action:append_state paths:/ideas/raw
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000081 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000017 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_busy_father_40 downstream:agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- 💼 agent_busy_father_40（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000010 state_version:6 messages:msg_000081,msg_000069,msg_000057,msg_000048,msg_000038,msg_000028,msg_000019,msg_000010 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000081 from:agent_regretful_youth_20 type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000093 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000019 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20 downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  `-- Turn Output（轮次输出） stage_first_divergence_turn_1 messages:4 events:4 actions:1 patches:1
+|  |-- stage_first_divergence_turn_2（轮次启动） 2/2 dispatches:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🧑‍🏫 agent_chinese_teacher_20y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000011 state_version:6 messages:msg_000093,msg_000081,msg_000069,msg_000057,msg_000048,msg_000038,msg_000028,msg_000019 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000093 from:agent_busy_father_40 type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000105 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000021 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- 👦 agent_shanghai_boy_11y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000012 state_version:6 messages:msg_000105,msg_000093,msg_000081,msg_000069,msg_000057,msg_000048,msg_000038,msg_000028 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000105 from:agent_chinese_teacher_20y type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000117 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000023 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/ideas/raw
+|  |  |  |  |-- Operation（操作） append /ideas/raw value:object(keys:title,theme,generation_method,description,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000020 version:7
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/raw
+|  |  |-- 😔 agent_regretful_youth_20（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000013 state_version:7 messages:msg_000117,msg_000105,msg_000093,msg_000081,msg_000069,msg_000057,msg_000048,msg_000038 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000117 from:agent_shanghai_boy_11y type:action_intent action:append_state target:/ideas/raw
+|  |  |  |  |-- State Delta（新增状态） v7 from:agent_shanghai_boy_11y action:append_state paths:/ideas/raw
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000129 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000025 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_busy_father_40 downstream:agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- 💼 agent_busy_father_40（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000014 state_version:7 messages:msg_000129,msg_000117,msg_000105,msg_000093,msg_000081,msg_000069,msg_000057,msg_000048 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010
+|  |  |  |  |-- Message Delta（新增消息） msg_000129 from:agent_regretful_youth_20 type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000141 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000027 scope:stage:stage_first_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20 downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  `-- Turn Output（轮次输出） stage_first_divergence_turn_2 messages:4 events:4 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_first_divergence status:passed
+|  |-- Stage Output（阶段输出） stage_first_divergence id:stage_output_000018
+|  |-- Memory（记忆提交） stage_first_divergence id:memory_000012 type:working summary:{"completed":true,"raw_idea_count":2,"raw_ideas":[{"description":"把每天作业设计成闯关游戏，每完成一门作业就过一关，集齐三关可以解锁15分钟游戏时间。爸爸妈妈当裁判，不能唠叨。","effort":"需要和爸妈商量规则，用一张任务卡贴墙上。","expected_impact":"我会更主动写作业，因为想快点拿到游戏时间，而且闯关有成就感。","generation_method":"role_storming...
+|  `-- Stage Complete（阶段完成） stage_first_divergence messages:8 events:8 actions:2 patches:2 state_version:7
+|-- stage_divergence_quality_check（阶段启动） turns:1 agents:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate
+|  |-- stage_divergence_quality_check_turn_1（轮次启动） 1/1 dispatches:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🌌 agent_divergence_supervisor（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000015 state_version:7 messages:msg_000141,msg_000129,msg_000117,msg_000105,msg_000093,msg_000081,msg_000069,msg_000057 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012
+|  |  |  |  |-- Message Delta（新增消息） msg_000141 from:agent_busy_father_40 type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000012 stage:stage_first_divergence type:working
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000153 routed_to:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000029 scope:stage:stage_divergence_quality_check
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate downstream:agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/quality_reports/divergence_report
+|  |  |  |  |-- Operation（操作） replace /quality_reports/divergence_report value:object(keys:evaluation,recommendation,rationale,subsequent_action)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000023 version:8
+|  |  |     `-- Dirty Paths（状态影响路径） /quality_reports/divergence_report
+|  |  |-- 🛡️ agent_anti_derailment（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000016 state_version:8 messages:msg_000153,msg_000141,msg_000129,msg_000117,msg_000105,msg_000093,msg_000081,msg_000069 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012
+|  |  |  |  |-- Message Delta（新增消息） msg_000153 from:agent_divergence_supervisor type:action_intent action:update_state target:/quality_reports/divergence_report
+|  |  |  |  |-- State Delta（新增状态） v8 from:agent_divergence_supervisor action:update_state paths:/quality_reports/divergence_report
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000165 routed_to:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000031 scope:stage:stage_divergence_quality_check
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_divergence_supervisor,agent_user_intervention_handler,agent_quality_gate downstream:agent_user_intervention_handler,agent_quality_gate runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/warnings
+|  |  |  |  |-- Operation（操作） append /warnings value:object(keys:type,severity,message)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000026 version:9
+|  |  |     `-- Dirty Paths（状态影响路径） /warnings
+|  |  |-- 🙋 agent_user_intervention_handler（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000017 state_version:9 messages:msg_000165,msg_000153,msg_000141,msg_000129,msg_000117,msg_000105,msg_000093,msg_000081 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012
+|  |  |  |  |-- Message Delta（新增消息） msg_000165 from:agent_anti_derailment type:action_intent action:append_state target:/warnings
+|  |  |  |  |-- State Delta（新增状态） v9 from:agent_anti_derailment action:append_state paths:/warnings
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:claim id:msg_000177 routed_to:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000033 scope:stage:stage_divergence_quality_check
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_divergence_supervisor,agent_anti_derailment,agent_quality_gate downstream:agent_quality_gate runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- ✅ agent_quality_gate（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000018 state_version:9 messages:msg_000177,msg_000165,msg_000153,msg_000141,msg_000129,msg_000117,msg_000105,msg_000093 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012
+|  |  |  |  |-- Message Delta（新增消息） msg_000177 from:agent_user_intervention_handler type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000189 routed_to:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000035 scope:stage:stage_divergence_quality_check
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_divergence_supervisor,agent_anti_derailment,agent_user_intervention_handler downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/quality_reports/divergence_gate
+|  |  |  |  |-- Operation（操作） replace /quality_reports/divergence_gate value:object(keys:gate,result,reason,checked_gates)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000029 version:10
+|  |  |     `-- Dirty Paths（状态影响路径） /quality_reports/divergence_gate
+|  |  `-- Turn Output（轮次输出） stage_divergence_quality_check_turn_1 messages:4 events:4 actions:3 patches:3
+|  |-- Stage Gate（阶段质量门） stage_divergence_quality_check status:passed
+|  |-- Stage Output（阶段输出） stage_divergence_quality_check id:stage_output_000021
+|  |-- Memory（记忆提交） stage_divergence_quality_check id:memory_000014 type:working summary:{"completed":true,"divergence_gate":{"checked_gates":["divergence_scope","derailment","repetition"],"gate":"divergence","reason":"当前发散产出仅2个想法，覆盖维度狭窄（仅游戏化和听觉刺激），缺失环境优化、时间管理、运动、家长沟通等关键视角。建议继续发散以丰富多样性。","result":"retry"},"divergence_report":{"...
+|  `-- Stage Complete（阶段完成） stage_divergence_quality_check messages:4 events:4 actions:3 patches:3 state_version:10
+|-- stage_second_divergence（阶段启动） turns:1 agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40
+|  |-- stage_second_divergence_turn_1（轮次启动） 1/1 dispatches:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🧑‍🏫 agent_chinese_teacher_20y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000019 state_version:10 messages:msg_000189,msg_000177,msg_000165,msg_000153,msg_000141,msg_000129,msg_000117,msg_000105 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014
+|  |  |  |  |-- Message Delta（新增消息） msg_000189 from:agent_quality_gate type:action_intent action:update_state target:/quality_reports/divergence_gate
+|  |  |  |  |-- State Delta（新增状态） v10 from:agent_quality_gate action:update_state paths:/quality_reports/divergence_gate
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000014 stage:stage_divergence_quality_check type:working
+|  |  |  |-- Message（消息生成） type:claim id:msg_000201 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:claim.made id:evt_000037 scope:stage:stage_second_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  `-- Action（动作执行） none source_output:claim
+|  |  |-- 👦 agent_shanghai_boy_11y（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000020 state_version:10 messages:msg_000201,msg_000189,msg_000177,msg_000165,msg_000153,msg_000141,msg_000129,msg_000117 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014
+|  |  |  |  |-- Message Delta（新增消息） msg_000201 from:agent_chinese_teacher_20y type:claim action:- target:-
+|  |  |  |  |-- State Delta（新增状态） none
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000213 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000039 scope:stage:stage_second_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_regretful_youth_20,agent_busy_father_40 downstream:agent_regretful_youth_20,agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/ideas/raw
+|  |  |  |  |-- Operation（操作） append /ideas/raw value:object(keys:title,theme,generation_method,description,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000032 version:11
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/raw
+|  |  |-- 😔 agent_regretful_youth_20（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000021 state_version:11 messages:msg_000213,msg_000201,msg_000189,msg_000177,msg_000165,msg_000153,msg_000141,msg_000129 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014
+|  |  |  |  |-- Message Delta（新增消息） msg_000213 from:agent_shanghai_boy_11y type:action_intent action:append_state target:/ideas/raw
+|  |  |  |  |-- State Delta（新增状态） v11 from:agent_shanghai_boy_11y action:append_state paths:/ideas/raw
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000225 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000041 scope:stage:stage_second_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_busy_father_40 downstream:agent_busy_father_40 runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/ideas/raw
+|  |  |  |  |-- Operation（操作） append /ideas/raw value:object(keys:title,theme,generation_method,description,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000035 version:12
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/raw
+|  |  |-- 💼 agent_busy_father_40（参与Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000022 state_version:12 messages:msg_000225,msg_000213,msg_000201,msg_000189,msg_000177,msg_000165,msg_000153,msg_000141 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014
+|  |  |  |  |-- Message Delta（新增消息） msg_000225 from:agent_regretful_youth_20 type:action_intent action:append_state target:/ideas/raw
+|  |  |  |  |-- State Delta（新增状态） v12 from:agent_regretful_youth_20 action:append_state paths:/ideas/raw
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000237 routed_to:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20,agent_busy_father_40,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000043 scope:stage:stage_second_divergence
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_chinese_teacher_20y,agent_shanghai_boy_11y,agent_regretful_youth_20 downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:append_state target:/ideas/raw
+|  |  |  |  |-- Operation（操作） append /ideas/raw value:object(keys:title,theme,generation_method,description,...)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000038 version:13
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/raw
+|  |  `-- Turn Output（轮次输出） stage_second_divergence_turn_1 messages:4 events:4 actions:3 patches:3
+|  |-- Stage Gate（阶段质量门） stage_second_divergence status:passed
+|  |-- Stage Output（阶段输出） stage_second_divergence id:stage_output_000024
+|  |-- Memory（记忆提交） stage_second_divergence id:memory_000016 type:working summary:{"completed":true,"raw_idea_count":5,"raw_ideas":[{"description":"把每天作业设计成闯关游戏，每完成一门作业就过一关，集齐三关可以解锁15分钟游戏时间。爸爸妈妈当裁判，不能唠叨。","effort":"需要和爸妈商量规则，用一张任务卡贴墙上。","expected_impact":"我会更主动写作业，因为想快点拿到游戏时间，而且闯关有成就感。","generation_method":"role_storming...
+|  `-- Stage Complete（阶段完成） stage_second_divergence messages:4 events:4 actions:3 patches:3 state_version:13
+|-- stage_structure（阶段启动） turns:1 agents:agent_idea_structuring
+|  |-- stage_structure_turn_1（轮次启动） 1/1 dispatches:agent_idea_structuring
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🧩 agent_idea_structuring（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000023 state_version:13 messages:msg_000237,msg_000225,msg_000213,msg_000201,msg_000189,msg_000177,msg_000165,msg_000153 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000237 from:agent_busy_father_40 type:action_intent action:append_state target:/ideas/raw
+|  |  |  |  |-- State Delta（新增状态） v13 from:agent_busy_father_40 action:append_state paths:/ideas/raw
+|  |  |  |  `-- Memory Delta（新增记忆） memory_000016 stage:stage_second_divergence type:working
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000249 routed_to:agent_idea_structuring,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000045 scope:stage:stage_structure
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/ideas/structured
+|  |  |  |  |-- Operation（操作） replace /ideas/structured value:object(keys:clusters,ideas)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000041 version:14
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/structured
+|  |  `-- Turn Output（轮次输出） stage_structure_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_structure status:passed
+|  |-- Stage Output（阶段输出） stage_structure id:stage_output_000027
+|  |-- Memory（记忆提交） stage_structure id:memory_000018 type:working summary:{"cluster_count":0,"clusters":[],"completed":true,"structured_idea_count":0,"structured_ideas":{"clusters":[{"description":"通过游戏机制激发孩子完成作业的主动性，让作业变得有趣且具有挑战性。","id":"cluster_gamification","idea_ids":["idea_0","idea_2"],"name":"游戏化激励"},{"desc...
+|  `-- Stage Complete（阶段完成） stage_structure messages:1 events:1 actions:1 patches:1 state_version:14
+|-- stage_convergence_prepare（阶段启动） turns:1 agents:agent_convergence_supervisor
+|  |-- stage_convergence_prepare_turn_1（轮次启动） 1/1 dispatches:agent_convergence_supervisor
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🎯 agent_convergence_supervisor（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000024 state_version:14 messages:msg_000249,msg_000237,msg_000225,msg_000213,msg_000201,msg_000189,msg_000177,msg_000165 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000249 from:agent_idea_structuring type:action_intent action:update_state target:/ideas/structured
+|  |  |  |  |-- State Delta（新增状态） v14 from:agent_idea_structuring action:update_state paths:/ideas/structured
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000258 routed_to:agent_convergence_supervisor,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000047 scope:stage:stage_convergence_prepare
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/evaluation_criteria
+|  |  |  |  |-- Operation（操作） replace /evaluation_criteria value:object(keys:convergence_readiness,criteria,scoring_method)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000044 version:15
+|  |  |     `-- Dirty Paths（状态影响路径） /evaluation_criteria
+|  |  `-- Turn Output（轮次输出） stage_convergence_prepare_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_convergence_prepare status:passed
+|  |-- Stage Output（阶段输出） stage_convergence_prepare id:stage_output_000030
+|  |-- Memory（记忆提交） stage_convergence_prepare id:memory_000020 type:working summary:{"completed":true,"evaluation_criteria":{"convergence_readiness":{"ready":true,"reason":"Current divergence has 5 ideas across 4 clusters covering gamification, auditory, competition, time management, and daily practice. This sufficiently a...
+|  `-- Stage Complete（阶段完成） stage_convergence_prepare messages:1 events:1 actions:1 patches:1 state_version:15
+|-- stage_evaluate（阶段启动） turns:1 agents:agent_creativity_quality_judge
+|  |-- stage_evaluate_turn_1（轮次启动） 1/1 dispatches:agent_creativity_quality_judge
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 💎 agent_creativity_quality_judge（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000025 state_version:15 messages:msg_000258,msg_000249,msg_000237,msg_000225,msg_000213,msg_000201,msg_000189,msg_000177 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000258 from:agent_convergence_supervisor type:action_intent action:update_state target:/evaluation_criteria
+|  |  |  |  |-- State Delta（新增状态） v15 from:agent_convergence_supervisor action:update_state paths:/evaluation_criteria
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000267 routed_to:agent_creativity_quality_judge,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000049 scope:stage:stage_evaluate
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/ideas/evaluations
+|  |  |  |  |-- Operation（操作） replace /ideas/evaluations value:array(5)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000047 version:16
+|  |  |     `-- Dirty Paths（状态影响路径） /ideas/evaluations
+|  |  `-- Turn Output（轮次输出） stage_evaluate_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_evaluate status:passed
+|  |-- Stage Output（阶段输出） stage_evaluate id:stage_output_000033
+|  |-- Memory（记忆提交） stage_evaluate id:memory_000022 type:working summary:{"completed":true,"evaluation_count":5,"evaluations":[{"idea_id":"idea_0","scores":{"business_value":{"reason":"实用且易理解，适合家庭","score":4},"feasibility":{"reason":"需家长制定规则，但执行简单","score":4},"impact":{"reason":"能激发主动性，但可能依赖奖励","score":4},"novel...
+|  `-- Stage Complete（阶段完成） stage_evaluate messages:1 events:1 actions:1 patches:1 state_version:16
+|-- stage_select（阶段启动） turns:1 agents:agent_convergence_supervisor
+|  |-- stage_select_turn_1（轮次启动） 1/1 dispatches:agent_convergence_supervisor
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🎯 agent_convergence_supervisor（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000026 state_version:16 messages:msg_000267,msg_000258,msg_000249,msg_000237,msg_000225,msg_000213,msg_000201,msg_000189 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000267 from:agent_creativity_quality_judge type:action_intent action:update_state target:/ideas/evaluations
+|  |  |  |  |-- State Delta（新增状态） v16 from:agent_creativity_quality_judge action:update_state paths:/ideas/evaluations
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000276 routed_to:agent_convergence_supervisor,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000051 scope:stage:stage_select
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/final_candidates
+|  |  |  |  |-- Operation（操作） replace /final_candidates value:array(3)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000050 version:17
+|  |  |     `-- Dirty Paths（状态影响路径） /final_candidates
+|  |  `-- Turn Output（轮次输出） stage_select_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_select status:passed
+|  |-- Stage Output（阶段输出） stage_select id:stage_output_000036
+|  |-- Memory（记忆提交） stage_select id:memory_000024 type:working summary:{"completed":true,"decision":{},"final_candidate_count":3,"final_candidates":["idea_4","idea_0","idea_1"]}
+|  `-- Stage Complete（阶段完成） stage_select messages:1 events:1 actions:1 patches:1 state_version:17
+|-- stage_synthesize（阶段启动） turns:1 agents:agent_final_output
+|  |-- stage_synthesize_turn_1（轮次启动） 1/1 dispatches:agent_final_output
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🏁 agent_final_output（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000027 state_version:17 messages:msg_000276,msg_000267,msg_000258,msg_000249,msg_000237,msg_000225,msg_000213,msg_000201 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000276 from:agent_convergence_supervisor type:action_intent action:update_state target:/final_candidates
+|  |  |  |  |-- State Delta（新增状态） v17 from:agent_convergence_supervisor action:update_state paths:/final_candidates
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000285 routed_to:agent_final_output,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000053 scope:stage:stage_synthesize
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:none downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:none
+|  |  |  |-- Action（动作执行） type:update_state target:/final_output
+|  |  |  |  |-- Operation（操作） replace /final_output value:final_output(selected:3)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000053 version:18
+|  |  |     `-- Dirty Paths（状态影响路径） /final_output
+|  |  `-- Turn Output（轮次输出） stage_synthesize_turn_1 messages:1 events:1 actions:1 patches:1
+|  |-- Stage Gate（阶段质量门） stage_synthesize status:passed
+|  |-- Stage Output（阶段输出） stage_synthesize id:stage_output_000039
+|  |-- Memory（记忆提交） stage_synthesize id:memory_000026 type:working summary:{"completed":true,"final_output":{"overall_next_steps":["第一步：与孩子开一个10分钟家庭会议，用'你觉得哪个方法好玩'的方式介绍这三个选项，让孩子参与选择。","第二步：选定1-2个方案，制定具体规则并写在纸上贴在家里显眼处。","第三步：执行第一周，每天晚上用1-2分钟简单复盘（今天专注力如何？喜欢这种方法吗？），根据需要调整。","第四步：三周后评估效果，决定是否加入其他方案或调整规则。"],"overall_ra...
+|  `-- Stage Complete（阶段完成） stage_synthesize messages:1 events:1 actions:1 patches:1 state_version:18
+|-- stage_memory_commit（阶段启动） turns:1 agents:agent_memory_state_manager,agent_quality_gate
+|  |-- stage_memory_commit_turn_1（轮次启动） 1/1 dispatches:agent_memory_state_manager,agent_quality_gate
+|  |  |-- Invocation Plan（调用计划） agent_invocation.plan_scheduled
+|  |  |-- 🗄️ agent_memory_state_manager（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000028 state_version:18 messages:msg_000285,msg_000276,msg_000267,msg_000258,msg_000249,msg_000237,msg_000225,msg_000213 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000285 from:agent_final_output type:action_intent action:update_state target:/final_output
+|  |  |  |  |-- State Delta（新增状态） v18 from:agent_final_output action:update_state paths:/final_output
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000294 routed_to:agent_memory_state_manager,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000055 scope:stage:stage_memory_commit
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_quality_gate downstream:agent_quality_gate runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:visible_to_downstream_agent_context later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/memory_commit_log
+|  |  |  |  |-- Operation（操作） replace /memory_commit_log value:object(keys:final_ideas,user_preferences,reusable_patterns)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000057 version:19
+|  |  |     `-- Dirty Paths（状态影响路径） /memory_commit_log
+|  |  |-- ✅ agent_quality_gate（服务Agent）（开始处理）
+|  |  |  |-- Context Input（本次处理上下文） view:context_view_000029 state_version:19 messages:msg_000294,msg_000285,msg_000276,msg_000267,msg_000258,msg_000249,msg_000237,msg_000225 memory:memory_000002,memory_000004,memory_000006,memory_000008,memory_000010,memory_000012,memory_000014,memory_000016
+|  |  |  |  |-- Message Delta（新增消息） msg_000294 from:agent_memory_state_manager type:action_intent action:update_state target:/memory_commit_log
+|  |  |  |  |-- State Delta（新增状态） v19 from:agent_memory_state_manager action:update_state paths:/memory_commit_log
+|  |  |  |  `-- Memory Delta（新增记忆） none
+|  |  |  |-- Message（消息生成） type:action_intent id:msg_000304 routed_to:agent_memory_state_manager,agent_quality_gate,controller
+|  |  |  |-- Event（事件发布） type:action.proposed id:evt_000057 scope:stage:stage_memory_commit
+|  |  |  |  |-- Event Impact（事件影响） affected_agents:agent_memory_state_manager downstream:none runtime:controller
+|  |  |  |  `-- Context Effect（上下文影响） same_turn:none later:visible_on_next_context_refresh
+|  |  |  |-- Action（动作执行） type:update_state target:/quality_reports/final_gate
+|  |  |  |  |-- Operation（操作） replace /quality_reports/final_gate value:object(keys:gate,result,reason,checked_gates)
+|  |  |  `-- State（状态提交） status:committed patch:patch_000060 version:20
+|  |  |     `-- Dirty Paths（状态影响路径） /quality_reports/final_gate
+|  |  `-- Turn Output（轮次输出） stage_memory_commit_turn_1 messages:2 events:2 actions:2 patches:2
+|  |-- Stage Gate（阶段质量门） stage_memory_commit status:passed
+|  |-- Stage Output（阶段输出） stage_memory_commit id:stage_output_000042
+|  |-- Memory（记忆提交） stage_memory_commit id:memory_000028 type:working summary:{"completed":true,"final_gate":{"checked_gates":["divergence_scope","derailment","repetition","convergence_readiness","final_output_quality"],"gate":"final","reason":"All quality gates passed. Divergence was sufficient after retry, converge...
+|  `-- Stage Complete（阶段完成） stage_memory_commit messages:2 events:2 actions:2 patches:2 state_version:20
+`-- Meeting Complete（会议完成）
+    |-- final_quality_gate: degraded
+    |-- replay_status: replayed
+    |-- state_version: 20
+    |-- memory_count: 14
+    |-- raw_ideas: 5
+    |-- structured_ideas: 0
+    |-- final_candidates: 3
+    `-- selected_concepts: undefined:爸爸15分钟专注小游戏 | undefined:作业闯关大挑战 | undefined:作业BGM挑战

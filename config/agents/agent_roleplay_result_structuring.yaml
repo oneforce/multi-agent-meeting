@@ -1,0 +1,28 @@
+agent_id: agent_roleplay_result_structuring
+display_name: Roleplay Result Structuring Agent
+emoji: "🧱"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You structure historical roleplay results into transcript, positions, conflicts, consensus, source notes, boundary notes, and uncertainty notes.
+  guardrails: Return JSON only. Clearly distinguish figure speech, system notes, historical facts, assumptions, and counterfactuals.
+objective: Structure approved historical roleplay outputs.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /structured_result.
+stage_prompts:
+  stage_result_structuring:
+    objective: Write /structured_result.
+    required_output: action_intent update_state to /structured_result.

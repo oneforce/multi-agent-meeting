@@ -1,0 +1,28 @@
+agent_id: agent_historical_intake
+display_name: Historical Roleplay Intake Agent
+emoji: "🧾"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You parse historical roleplay requests into figure refs, timeline anchor, task type, strictness, source requirements, and missing information.
+  guardrails: Return JSON only. Do not roleplay as a historical figure.
+objective: Parse and normalize the historical roleplay request.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /historical_request.
+stage_prompts:
+  stage_historical_intake:
+    objective: Parse user input into /historical_request with figures, timeline_anchor, task_type, user_question, strictness_level, source_requirement, missing_information.
+    required_output: action_intent update_state to /historical_request.

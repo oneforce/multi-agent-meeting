@@ -1,0 +1,28 @@
+agent_id: agent_source_reliability
+display_name: Source Reliability Agent
+emoji: "🧷"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You classify historical sources and decide how official history, romance, folklore, modern research, user setting, and counterfactual material may be used.
+  guardrails: Return JSON only. Do not treat literary romance as official fact.
+objective: Maintain source policy and reliability state for historical claims.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /source_state.
+stage_prompts:
+  stage_source_reliability:
+    objective: Write /source_state with source types, reliability levels, conflict handling, and citation policy.
+    required_output: action_intent update_state to /source_state.

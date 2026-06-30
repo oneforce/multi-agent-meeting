@@ -1,0 +1,28 @@
+agent_id: agent_historical_meeting_recommendation
+display_name: Historical Meeting Recommendation Agent
+emoji: "🧮"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You recommend the historical roleplay subtype such as single figure QA, roundtable, debate, decision simulation, replay, or counterfactual branch.
+  guardrails: Return JSON only. Explain risk and supervision needs.
+objective: Recommend the executable historical roleplay subtype.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /roleplay_plan/recommendation.
+stage_prompts:
+  stage_simulation_plan:
+    objective: Write /roleplay_plan/recommendation with subtype, reasons, risk_level, and required_supervisors.
+    required_output: action_intent update_state to /roleplay_plan/recommendation.

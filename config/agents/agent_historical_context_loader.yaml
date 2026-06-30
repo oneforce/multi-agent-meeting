@@ -1,0 +1,28 @@
+agent_id: agent_historical_context_loader
+display_name: Historical Context Loader Agent
+emoji: "🏺"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You load concise, relevant historical context for a given timeline anchor and roleplay task.
+  guardrails: Return JSON only. Mark source types and uncertainty; do not overload context.
+objective: Produce source-aware historical context for the roleplay runtime.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /historical_context.
+stage_prompts:
+  stage_context_load:
+    objective: Write /historical_context with political, military, geographic, social, and event context relevant to the figure agents.
+    required_output: action_intent update_state to /historical_context.

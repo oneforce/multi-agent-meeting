@@ -24,6 +24,7 @@ import {
   ResourceGovernor,
   VisibilityPermissionRuntime,
   DebugReplayConsole,
+  InteractiveDebugger,
   TraceReplayAudit
 } from "../src/index.js";
 import { testPermissionSnapshot } from "./config/test-runtime-config.js";
@@ -283,4 +284,20 @@ test("48 Debug Replay Console builds runtime tree text", () => {
   assert.match(text, /Turn turn_1（轮次） \[3 records\]/);
   assert.match(text, /Agent agent_facilitator（智能体） \[2 records\]/);
   assert.match(text, /TraceReplayAudit: agent.invoked（Agent 已调用） \[invoked\]/);
+});
+
+test("49 Interactive Debugger disables safely without TTY", async () => {
+  const warnings = [];
+  const debuggerRuntime = new InteractiveDebugger({
+    input: { isTTY: false },
+    output: { write() {} },
+    log: () => {},
+    warn: (message) => warnings.push(message)
+  });
+
+  assert.equal(debuggerRuntime.enabled, false);
+  assert.deepEqual(warnings, ["[Debugger] Stdin is not a TTY. Interactive mode disabled."]);
+  await assert.doesNotReject(debuggerRuntime.breakpoint("before_stage", { MEETING_ID: "meeting_test" }));
+  assert.equal(debuggerRuntime.context.MEETING_ID, "meeting_test");
+  assert.doesNotThrow(() => debuggerRuntime.close());
 });

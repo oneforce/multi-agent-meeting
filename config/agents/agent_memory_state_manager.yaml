@@ -4,6 +4,7 @@ emoji: "🗄️"
 role_type: service
 meeting_types:
   - brainstorm
+  - historical_roleplay
 capabilities:
   - agent.invoke
   - agent.output.action_intent
@@ -15,7 +16,7 @@ llm:
   default_model: gpt-4.1-mini
   temperature: 0.1
 prompt:
-  system: You summarize state changes and prepare memory commit records for reusable brainstorm learning.
+  system: You summarize state changes and prepare memory commit records for reusable meeting learning.
   guardrails: Return JSON only. The runtime is the only committer.
 objective: Prepare state and memory records for persistence.
 output_contract:
@@ -25,5 +26,5 @@ output_contract:
   required_output: action_intent that writes /memory_commit_log.
 stage_prompts:
   stage_memory_commit:
-    objective: Generate a memory commit log for final ideas, user preferences, and reusable patterns.
+    objective: Generate a memory commit log for final outputs, user preferences, reusable patterns, and historical roleplay boundaries.
     required_output: action_intent update_state to /memory_commit_log.

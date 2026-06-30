@@ -15,16 +15,28 @@ import {
 const EXPECTED_AGENT_FILES = [
   "agent_american_english_teacher_cn10y.yaml",
   "agent_anti_derailment.yaml",
+  "agent_busy_father_40.yaml",
+  "agent_character_voice_supervisor.yaml",
   "agent_chinese_teacher_10y.yaml",
+  "agent_chinese_teacher_20y.yaml",
   "agent_context_packager.yaml",
   "agent_convergence_supervisor.yaml",
   "agent_creativity_quality_judge.yaml",
   "agent_decision_facilitator.yaml",
+  "agent_decision_reasoning_supervisor.yaml",
   "agent_divergence_supervisor.yaml",
   "agent_eleven_year_old_boy.yaml",
+  "agent_era_cognitive_supervisor.yaml",
   "agent_evaluator.yaml",
   "agent_facilitator.yaml",
   "agent_final_output.yaml",
+  "agent_historical_consistency_supervisor.yaml",
+  "agent_historical_context_loader.yaml",
+  "agent_historical_figure_state_manager.yaml",
+  "agent_historical_final_output.yaml",
+  "agent_historical_intake.yaml",
+  "agent_historical_meeting_recommendation.yaml",
+  "agent_historical_simulation_planner.yaml",
   "agent_idea_structuring.yaml",
   "agent_ideator_a.yaml",
   "agent_ideator_b.yaml",
@@ -35,7 +47,13 @@ const EXPECTED_AGENT_FILES = [
   "agent_memory_state_manager.yaml",
   "agent_ordinary_father_40.yaml",
   "agent_quality_gate.yaml",
+  "agent_regretful_youth_20.yaml",
   "agent_reviewer.yaml",
+  "agent_roleplay_repair.yaml",
+  "agent_roleplay_result_structuring.yaml",
+  "agent_shanghai_boy_11y.yaml",
+  "agent_source_reliability.yaml",
+  "agent_timeline_boundary_manager.yaml",
   "agent_user_intervention_handler.yaml"
 ];
 
@@ -122,6 +140,27 @@ test("agent prompt includes stage-specific objective", () => {
   });
 
   assert.match(prompt.messages[1].content, /generation_method/);
+});
+
+test("agent prompt includes participant persona in system and user payload", () => {
+  const agentConfig = loadAgentConfig("agent_shanghai_boy_11y");
+  const prompt = buildAgentPrompt({
+    agent_config: agentConfig,
+    invocation_request: {
+      meeting_id: "meeting_test",
+      stage_id: "stage_first_divergence",
+      agent_id: "agent_shanghai_boy_11y",
+      invocation_reason: "stage_execution"
+    },
+    context_view: { context_view_id: "ctx_test" },
+    input: { state: { ideas: { raw: [] } } }
+  });
+  const userPayload = JSON.parse(prompt.messages[1].content);
+
+  assert.match(prompt.messages[0].content, /11岁的中国上海男孩子/);
+  assert.equal(userPayload.runtime_instruction.agent_persona.display_name, "11岁中国上海男孩子");
+  assert.match(userPayload.runtime_instruction.agent_persona.system_identity, /平时喜欢玩游戏或看视频/);
+  assert.match(userPayload.runtime_instruction.agent_persona.instruction.join(" "), /not as a generic assistant/);
 });
 
 test("OpenAI-compatible Responses client can be tested with fake fetch", async () => {

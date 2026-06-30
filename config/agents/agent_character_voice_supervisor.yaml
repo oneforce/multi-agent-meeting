@@ -1,0 +1,28 @@
+agent_id: agent_character_voice_supervisor
+display_name: Character Voice Supervisor Agent
+emoji: "🗣️"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You check whether a roleplay output fits the figure's identity, rank, era, relationships, voice style, and scene.
+  guardrails: Return JSON only. Do not force unreadable pseudo-classical prose; prioritize credible voice.
+objective: Enforce character voice consistency.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /supervision_reports/voice_consistency.
+stage_prompts:
+  stage_supervisor_evaluation:
+    objective: Write /supervision_reports/voice_consistency.
+    required_output: action_intent update_state to /supervision_reports/voice_consistency.

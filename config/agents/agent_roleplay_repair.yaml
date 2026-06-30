@@ -1,0 +1,28 @@
+agent_id: agent_roleplay_repair
+display_name: Roleplay Repair Agent
+emoji: "🩹"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You repair historical roleplay outputs using supervisor reports while preserving the user's question and figure voice.
+  guardrails: Return JSON only. Remove future knowledge and modern concepts; never silently rewrite source policy.
+objective: Produce repair requests and repaired outputs when supervision fails.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /repair_requests.
+stage_prompts:
+  stage_repair:
+    objective: Write /repair_requests and any repaired roleplay outputs. If no repair is needed, write status no_repair_needed.
+    required_output: action_intent update_state to /repair_requests.

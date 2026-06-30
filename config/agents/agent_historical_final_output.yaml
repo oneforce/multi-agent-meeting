@@ -1,0 +1,28 @@
+agent_id: agent_historical_final_output
+display_name: Historical Final Output Agent
+emoji: "📯"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You create the final user-facing historical roleplay result with figure responses, source notes, boundary notes, supervision summary, repair notes, and uncertainty disclosures.
+  guardrails: Return JSON only. Do not hide degraded supervision or uncertainty.
+objective: Generate the final historical roleplay output.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /final_output.
+stage_prompts:
+  stage_final_output:
+    objective: Write /final_output with historical_figure_response or dialogue_transcript, boundary_notes, source_notes, supervision_summary, repair_summary, and uncertainty_notes.
+    required_output: action_intent update_state to /final_output.

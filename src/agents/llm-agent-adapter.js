@@ -36,7 +36,24 @@ export function createLLMAgentAdapter({
       prompt,
       response_schema: agentConfig.output_schema ?? agentConfig.output_contract
     });
-    const parsed = parseOutput(raw);
+    let parsed;
+    try {
+      parsed = parseOutput(raw);
+    } catch (error) {
+      if (fallbackAdapter) {
+        const fallbackOutput = await fallbackAdapter({ invocation_request, context_view, input });
+        return {
+          ...fallbackOutput,
+          agent_metadata: {
+            ...(fallbackOutput.agent_metadata ?? {}),
+            provider: agentConfig.llm?.provider,
+            fallback_reason: "llm_json_parse_failed",
+            parse_error: error.message
+          }
+        };
+      }
+      throw error;
+    }
     return normalizeLLMOutput(parsed, { agent_config: agentConfig, invocation_request });
   };
 }
@@ -166,14 +183,17 @@ export function createDeepSeekChatCompletionsClient({
 export function buildAgentPrompt({ agent_config = {}, invocation_request = {}, context_view = {}, input = {} } = {}) {
   const stagePrompt = agent_config.stage_prompts?.[invocation_request.stage_id] ?? {};
   const outputContract = agent_config.output_contract ?? {};
+  const agentPersona = buildAgentPersona(agent_config, stagePrompt);
   const runtimeInstruction = {
     agent_id: invocation_request.agent_id,
+    display_name: agent_config.display_name,
     meeting_id: invocation_request.meeting_id,
     stage_id: invocation_request.stage_id,
     turn_id: invocation_request.turn_id,
     turn_index: invocation_request.turn_index,
     invocation_reason: invocation_request.invocation_reason,
     role: agent_config.role_type,
+    agent_persona: agentPersona,
     objective: stagePrompt.objective ?? agent_config.objective,
     required_output: stagePrompt.required_output ?? outputContract.required_output,
     allowed_output_types: outputContract.allowed_output_types,
@@ -190,6 +210,7 @@ export function buildAgentPrompt({ agent_config = {}, invocation_request = {}, c
   };
   const userPayload = {
     runtime_instruction: runtimeInstruction,
+    agent_persona: agentPersona,
     context_view: deepClone(context_view),
     state_snapshot: input?.state,
     stage_policy: stagePrompt.policy ?? {},
@@ -211,6 +232,34 @@ export function buildAgentPrompt({ agent_config = {}, invocation_request = {}, c
   };
 }
 
+function buildAgentPersona(agentConfig = {}, stagePrompt = {}) {
+  return {
+    agent_id: agentConfig.agent_id,
+    display_name: agentConfig.display_name,
+    emoji: agentConfig.emoji,
+    role_type: agentConfig.role_type,
+    meeting_types: agentConfig.meeting_types ?? [],
+    system_identity: agentConfig.prompt?.system,
+    behavior_guardrails: agentConfig.prompt?.guardrails,
+    global_objective: agentConfig.objective,
+    stage_objective: stagePrompt.objective,
+    stage_required_output: stagePrompt.required_output,
+    historical_figure: agentConfig.historical_figure ? {
+      figure_id: agentConfig.historical_figure.figure_id,
+      timeline_anchor: agentConfig.historical_figure.timeline_anchor,
+      persona: agentConfig.historical_figure.persona,
+      knowledge_state: agentConfig.historical_figure.knowledge_state,
+      objectives_at_anchor: agentConfig.historical_figure.objectives_at_anchor,
+      source_policy: agentConfig.historical_figure.source_policy
+    } : undefined,
+    instruction: [
+      "You must answer from this persona, not as a generic assistant.",
+      "Keep the persona's age, background, values, vocabulary, blind spots, and practical constraints visible in the idea.",
+      "The idea value should contain persona-flavored fields when useful, such as source_persona, persona_reasoning, and tradeoffs."
+    ]
+  };
+}
+
 export function parseJsonOutput(raw) {
   if (raw && typeof raw === "object") return deepClone(raw);
   const text = String(raw ?? "").trim();
@@ -219,18 +268,25 @@ export function parseJsonOutput(raw) {
 }
 
 export function normalizeLLMOutput(output, { agent_config = {}, invocation_request = {} } = {}) {
+  const actionIntent = output?.action_intent ?? output?.payload?.action_intent;
+  const sourceOutput = actionIntent && typeof actionIntent === "object"
+    ? { ...deepClone(output), ...deepClone(actionIntent), output_type: "action_intent" }
+    : output;
   const normalized = {
-    ...deepClone(output),
-    output_type: output.output_type ?? output.type ?? "claim",
-    source: output.source ?? {
+    ...deepClone(sourceOutput),
+    output_type: sourceOutput.output_type ?? sourceOutput.type ?? "claim",
+    source: sourceOutput.source ?? {
       type: "agent",
       agent_id: invocation_request.agent_id
     }
   };
   if (normalized.output_type === "action_intent") {
-    normalized.action_type = normalized.action_type ?? "update_state";
+    normalized.action_type = normalized.action_type ?? normalized.payload?.action_type ?? "update_state";
+    normalized.path = normalized.path ?? normalized.payload?.path ?? normalized.target?.path;
+    normalized.value = normalized.value ?? normalized.payload?.value;
+    normalized.operations = normalized.operations ?? normalized.payload?.operations;
     normalized.target = normalized.target ?? {
-      state_plane: normalized.state_plane,
+      state_plane: normalized.state_plane ?? normalized.payload?.state_plane,
       path: normalized.path
     };
   }

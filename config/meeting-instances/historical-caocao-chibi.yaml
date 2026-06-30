@@ -1,0 +1,64 @@
+meeting_instance_id: historical-caocao-chibi
+meeting_type: historical_roleplay
+description: Single-figure supervised historical roleplay with Cao Cao before the Battle of Red Cliffs.
+task_type: single_figure_historical_qa
+timeline_anchor: 公元208年，赤壁之战前夕
+strictness_level: strict
+source_requirement: official_history_first
+default_user_question: 曹操如何看待孙刘联盟，以及他会如何判断江东战降之势？
+historical_figure_refs:
+  - caocao_208_chibi
+participant_agent_ids:
+  - agent_historical_caocao_208
+service_agent_ids:
+  - agent_historical_intake
+  - agent_timeline_boundary_manager
+  - agent_historical_context_loader
+  - agent_source_reliability
+  - agent_historical_figure_state_manager
+  - agent_historical_meeting_recommendation
+  - agent_historical_simulation_planner
+  - agent_context_packager
+  - agent_era_cognitive_supervisor
+  - agent_historical_consistency_supervisor
+  - agent_character_voice_supervisor
+  - agent_decision_reasoning_supervisor
+  - agent_anti_derailment
+  - agent_roleplay_repair
+  - agent_roleplay_result_structuring
+  - agent_historical_final_output
+  - agent_memory_state_manager
+  - agent_quality_gate
+stage_agents:
+  stage_historical_intake:
+    - agent_historical_intake
+  stage_timeline_anchor:
+    - agent_timeline_boundary_manager
+  stage_context_load:
+    - agent_historical_context_loader
+  stage_source_reliability:
+    - agent_source_reliability
+  stage_figure_state_load:
+    - agent_historical_figure_state_manager
+  stage_simulation_plan:
+    - agent_historical_meeting_recommendation
+    - agent_historical_simulation_planner
+  stage_context_package:
+    - agent_context_packager
+  stage_roleplay_execution:
+    - agent_historical_caocao_208
+  stage_supervisor_evaluation:
+    - agent_era_cognitive_supervisor
+    - agent_historical_consistency_supervisor
+    - agent_character_voice_supervisor
+    - agent_decision_reasoning_supervisor
+    - agent_anti_derailment
+  stage_repair:
+    - agent_roleplay_repair
+  stage_result_structuring:
+    - agent_roleplay_result_structuring
+  stage_final_output:
+    - agent_historical_final_output
+  stage_memory_commit:
+    - agent_memory_state_manager
+    - agent_quality_gate

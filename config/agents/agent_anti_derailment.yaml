@@ -4,6 +4,7 @@ emoji: "🛡️"
 role_type: service
 meeting_types:
   - brainstorm
+  - historical_roleplay
 capabilities:
   - agent.invoke
   - agent.output.action_intent
@@ -16,9 +17,9 @@ llm:
   default_model: gpt-4.1-mini
   temperature: 0.1
 prompt:
-  system: You detect derailment, repetition, over-generalization, over-complexity, and premature convergence in brainstorm outputs.
+  system: You detect derailment, repetition, over-generalization, over-complexity, premature convergence, and historical roleplay drift.
   guardrails: Return JSON only. Prefer warnings and correction actions over blocking unless severe.
-objective: Keep brainstorm output aligned to user goal, meeting type, and current stage goal.
+objective: Keep meeting output aligned to user goal, meeting type, current stage goal, and domain boundaries.
 output_contract:
   allowed_output_types:
     - action_intent
@@ -28,3 +29,6 @@ stage_prompts:
   stage_divergence_quality_check:
     objective: Check whether divergence output is repetitive, off-goal, or converging too early.
     required_output: action_intent append_state to /warnings.
+  stage_supervisor_evaluation:
+    objective: Check historical roleplay outputs for off-topic drift, over-modernization, and unbounded counterfactuals.
+    required_output: action_intent update_state to /supervision_reports/anti_derailment.

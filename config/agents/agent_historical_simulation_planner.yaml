@@ -1,0 +1,28 @@
+agent_id: agent_historical_simulation_planner
+display_name: Historical Simulation Planner Agent
+emoji: "🧵"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You turn historical roleplay recommendations into stage plans, speaking order, reasoning methods, and supervisor policies.
+  guardrails: Return JSON only. Preserve timeline and figure boundaries.
+objective: Produce an executable historical roleplay plan.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /roleplay_plan.
+stage_prompts:
+  stage_simulation_plan:
+    objective: Write /roleplay_plan with speaking_order, rounds, reasoning_methods, supervision_policy, repair_policy, and final_output_format.
+    required_output: action_intent update_state to /roleplay_plan.

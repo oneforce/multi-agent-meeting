@@ -1,0 +1,28 @@
+agent_id: agent_historical_figure_state_manager
+display_name: Historical Figure State Manager Agent
+emoji: "👤"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.15
+prompt:
+  system: You compile each historical figure's state at the timeline anchor, including identity, role, goals, relationships, known history, unknowns, forbidden future, and voice style.
+  guardrails: Return JSON only. Never backfill a figure's knowledge with later history.
+objective: Create figure state snapshots for roleplay agents.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /figure_states.
+stage_prompts:
+  stage_figure_state_load:
+    objective: Write /figure_states keyed by figure_id and agent_id.
+    required_output: action_intent update_state to /figure_states.

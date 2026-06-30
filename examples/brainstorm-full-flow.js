@@ -487,7 +487,7 @@ export async function runBrainstormFullFlow({
 
   mustOk(modules.resource.allocateResourceBudget({
     meeting_id: MEETING_ID,
-    limits: { tokens: 12000, invocations: 40, milliseconds: 120000 }
+    limits: { tokens: 100000, invocations: 80, milliseconds: 600000 }
   }), "resource allocation");
 
   const briefArtifact = mustOk(modules.artifacts.registerArtifactCandidate({
@@ -697,6 +697,7 @@ export async function runBrainstormFullFlow({
     debug_tree_nodes: runtimeTreeDebug.tree.node_count,
     debug_tree_records: runtimeTreeDebug.tree.record_count,
     debug_tree_stages: runtimeTreeDebug.tree.stage_count,
+    agent_dialogues: buildAgentDialogues(stageSummaries),
     ...(debugTreeMode !== "off" ? { debug_tree_text: runtimeTreeDebug.treeText } : {}),
     replay_status: replayView.replay_status
   };
@@ -874,15 +875,22 @@ async function runBrainstormStage({
           _debugger: interactiveDebugger
         }
       }), `${stage.stage_id} ${turnId} invoke ${dispatch.agent_id}`);
-      const rawOutput = gatewayResult.latest_agent_output;
+      let rawOutput = gatewayResult.latest_agent_output;
+      rawOutput = repairBrainstormAgentOutput({
+        rawOutput,
+        invocation_request: invocationRequest,
+        state: stateStore.get(MEETING_ID).state
+      });
       const outputSummary = {
         turn_id: turnId,
         turn_index: turnIndex,
         agent_id: dispatch.agent_id,
         agent_role_type: agentRoleType,
+        agent_profile: summarizeAgentProfile(dispatch.agent_id, agentRegistry),
         output_type: rawOutput.output_type,
         action_type: rawOutput.action_type,
         target_path: rawOutput.target?.path,
+        dialogue: summarizeAgentDialogue(rawOutput),
         context: contextDelta,
         message: undefined,
         event: undefined,
@@ -1500,6 +1508,100 @@ function actionWithOperations(action_type, path, operations, evidence_refs = [])
   };
 }
 
+function repairBrainstormAgentOutput({ rawOutput = {}, invocation_request = {}, state = {} } = {}) {
+  if (invocation_request.stage_id !== "stage_synthesize" || invocation_request.agent_id !== "agent_final_output") {
+    return rawOutput;
+  }
+  const output = structuredClone(rawOutput);
+  const targetPath = output.target?.path ?? output.path ?? output.payload?.path ?? "/final_output";
+  const candidateValue = output.value
+    ?? output.final_output
+    ?? output.payload?.value
+    ?? output.payload?.final_output
+    ?? {};
+  const repaired = {
+    ...output,
+    output_type: "action_intent",
+    action_type: "update_state",
+    target: { state_plane: "final_output", path: targetPath === "/final_output" ? targetPath : "/final_output" },
+    path: "/final_output",
+    value: normalizeFinalOutputValue(candidateValue, state),
+    evidence_refs: output.evidence_refs ?? ["state:final_candidates", "state:ideas.evaluations"]
+  };
+  delete repaired.operations;
+  if (repaired.payload?.operations) {
+    repaired.payload = { ...repaired.payload, operations: undefined, value: repaired.value, path: "/final_output" };
+  }
+  return repaired;
+}
+
+function normalizeFinalOutputValue(value = {}, state = {}) {
+  const source = value && typeof value === "object" && !Array.isArray(value) ? structuredClone(value) : {};
+  const candidates = Array.isArray(state.final_candidates) ? state.final_candidates : [];
+  const selectedInput = Array.isArray(source.selected_concepts) && source.selected_concepts.length
+    ? source.selected_concepts
+    : candidates;
+  const selected_concepts = selectedInput.map((concept, index) => {
+    const candidate = resolveFinalCandidate(concept, candidates);
+    const objectConcept = concept && typeof concept === "object" ? concept : {};
+    return {
+      idea_id: objectConcept.idea_id ?? candidate?.idea_id ?? `selected_concept_${index + 1}`,
+      title: objectConcept.title ?? candidate?.title ?? String(concept ?? `Selected concept ${index + 1}`),
+      why_selected: objectConcept.why_selected ?? objectConcept.reason ?? candidate?.reason ?? "Selected by the convergence stage.",
+      next_action: objectConcept.next_action ?? candidate?.next_action
+    };
+  });
+  const next_steps = normalizeStringList(
+    source.next_steps
+      ?? source.overall_next_steps
+      ?? source.action_plan
+      ?? candidates.map((candidate) => candidate.next_action).filter(Boolean),
+    [
+      "与孩子一起选择1-2个最愿意尝试的方案。",
+      "把规则写成可见的小卡片，先试行一周。",
+      "每天用1-2分钟复盘感受和完成情况，再微调规则。"
+    ]
+  );
+  const risks = normalizeStringList(
+    source.risks ?? source.risk_notes ?? source.overall_risks,
+    [
+      "奖励过强可能让孩子只关注外部奖赏。",
+      "规则太复杂会增加家长执行成本。",
+      "如果孩子没有参与选择，容易产生抵触。"
+    ]
+  );
+  return {
+    ...source,
+    selected_concepts,
+    next_steps,
+    rationale: source.rationale ?? source.overall_rationale ?? "Selected concepts balance child acceptance, family feasibility, and short-cycle feedback.",
+    risks,
+    output_format: source.output_format ?? "top_concepts_with_action_plan"
+  };
+}
+
+function resolveFinalCandidate(concept, candidates = []) {
+  if (!concept || typeof concept !== "object") {
+    return candidates.find((candidate) => candidate.idea_id === concept || candidate.title === concept);
+  }
+  return candidates.find((candidate) => candidate.idea_id === concept.idea_id || candidate.title === concept.title);
+}
+
+function normalizeStringList(value, fallback = []) {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object") return item.step ?? item.action ?? item.description ?? item.title ?? JSON.stringify(item);
+        return String(item ?? "");
+      })
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) return [value.trim()];
+  return [...fallback];
+}
+
 function createDivergenceOutputs(turnIndex) {
   const ideas = turnIndex === 2
     ? {
@@ -1865,6 +1967,56 @@ function summarizeAction(actionProposal = {}, statePatchProposal = {}) {
     target_plane: actionProposal.target?.state_plane,
     operation_count: operations.length,
     operations
+  };
+}
+
+function summarizeAgentDialogue(rawOutput = {}) {
+  const actionIntent = rawOutput.action_intent ?? rawOutput.payload?.action_intent;
+  const payload = rawOutput.payload ?? {};
+  const dialogue = {
+    output_type: rawOutput.output_type,
+    action_type: rawOutput.action_type ?? actionIntent?.action_type ?? payload.action_type,
+    target_path: rawOutput.target?.path ?? rawOutput.path ?? actionIntent?.target?.path ?? actionIntent?.path ?? payload.target?.path ?? payload.path,
+    evidence_refs: rawOutput.evidence_refs ?? []
+  };
+  const value = rawOutput.value ?? actionIntent?.value ?? payload.value;
+  const operations = rawOutput.operations ?? actionIntent?.operations ?? payload.operations;
+  if (rawOutput.claim !== undefined) dialogue.claim = rawOutput.claim;
+  if (value !== undefined) dialogue.value = value;
+  if (operations !== undefined) dialogue.operations = operations;
+  if (rawOutput.rationale !== undefined) dialogue.rationale = rawOutput.rationale;
+  if (rawOutput.agent_metadata !== undefined) dialogue.agent_metadata = rawOutput.agent_metadata;
+  return dialogue;
+}
+
+function buildAgentDialogues(stageSummaries = []) {
+  return stageSummaries.flatMap((stage) => (stage.agent_outputs ?? []).map((output) => ({
+    stage_id: stage.stage_id,
+    turn_id: output.turn_id,
+    turn_index: output.turn_index,
+    agent_id: output.agent_id,
+    agent_role_type: output.agent_role_type,
+    agent_profile: output.agent_profile,
+    message: output.message,
+    event: output.event,
+    action: output.action,
+    state_transaction: output.state_transaction,
+    context: output.context,
+    dialogue: output.dialogue
+  })));
+}
+
+function summarizeAgentProfile(agentId, agentRegistry = brainstormAgentRegistry) {
+  const config = AGENT_CONFIGS[agentId] ?? {};
+  const registryProfile = agentRegistry[agentId] ?? {};
+  return {
+    agent_id: agentId,
+    display_name: config.display_name ?? registryProfile.display_name,
+    emoji: config.emoji ?? registryProfile.emoji,
+    role_type: config.role_type ?? registryProfile.role_type,
+    identity: config.prompt?.system,
+    objective: config.objective,
+    guardrails: config.prompt?.guardrails
   };
 }
 

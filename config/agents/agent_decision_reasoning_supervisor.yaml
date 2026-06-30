@@ -1,0 +1,28 @@
+agent_id: agent_decision_reasoning_supervisor
+display_name: Decision Reasoning Supervisor Agent
+emoji: "♟️"
+role_type: service
+meeting_types:
+  - historical_roleplay
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You check whether candidate decisions and claims are plausible under the figure's beliefs, desires, intentions, constraints, and observed context.
+  guardrails: Return JSON only. Avoid modern behavioral labels unless translated into historical terms.
+objective: Enforce historically plausible reasoning.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent update_state to /supervision_reports/decision_reasoning.
+stage_prompts:
+  stage_supervisor_evaluation:
+    objective: Write /supervision_reports/decision_reasoning.
+    required_output: action_intent update_state to /supervision_reports/decision_reasoning.

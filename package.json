@@ -7,6 +7,8 @@
   "scripts": {
     "example:brainstorm": "node examples/brainstorm-full-flow.js",
     "example:brainstorm:personas": "node examples/brainstorm-persona-flow.js",
+    "example:brainstorm:custom-personas": "node examples/brainstorm-custom-personas-flow.js",
+    "example:historical-roleplay": "node examples/historical-roleplay-flow.js",
     "test": "node --test tests/*.test.js",
     "test:modules": "node --test tests/*.test.js"
   },
@@ -16,7 +18,10 @@
   "exports": {
     ".": "./src/index.js",
     "./meeting-types-config": "./src/config/meeting-types.js",
+    "./meeting-instances-config": "./src/config/meeting-instances.js",
     "./agents-config": "./src/config/agents.js",
+    "./historical-figures-config": "./src/config/historical-figures.js",
+    "./historical-roleplay": "./src/historical-roleplay/index.js",
     "./llm-agent-adapter": "./src/agents/llm-agent-adapter.js",
     "./meeting-type": "./src/modules/meeting-type/index.js",
     "./trace": "./src/modules/trace/index.js",
@@ -51,7 +56,8 @@
     "./concurrency-lock-manager": "./src/modules/concurrency-lock-manager/index.js",
     "./resource-governor": "./src/modules/resource-governor/index.js",
     "./visibility-permission-runtime": "./src/modules/visibility-permission-runtime/index.js",
-    "./debug-replay-console": "./src/modules/debug-replay-console/index.js"
+    "./debug-replay-console": "./src/modules/debug-replay-console/index.js",
+    "./debug-interactive": "./src/modules/debug-interactive/index.js"
   },
   "dependencies": {
     "yaml": "^2.9.0"

@@ -1,0 +1,319 @@
+template_id: template_historical_roleplay_full
+template_version: 1.0.0
+meeting_category: simulation
+meeting_type: historical_roleplay
+meeting_variant: supervised_historical_figure_workflow
+goal: Run a time-bounded, source-aware, supervised historical figure roleplay workflow.
+keywords:
+  - historical
+  - history
+  - roleplay
+  - figure
+  - simulation
+  - 历史
+  - 历史人物
+  - 扮演
+  - 演绎
+  - 推演
+domain_tags:
+  - historical_roleplay
+  - simulation
+object_types:
+  - historical_question
+  - historical_dialogue
+  - historical_roundtable
+  - counterfactual_scenario
+default_output_contract:
+  allowed_output_types:
+    - claim
+    - action_intent
+    - proposal
+  required_fields:
+    action_intent:
+      - action_type
+  evidence_policy:
+    require_for_types: []
+protocol:
+  message_to_event:
+    claim: claim.made
+    proposal: proposal.created
+    action_intent: action.proposed
+state:
+  allowed_paths:
+    - /runtime
+    - /historical_request
+    - /timeline_anchor
+    - /timeline_boundary
+    - /historical_context
+    - /source_state
+    - /figure_states
+    - /relationship_state
+    - /roleplay_plan
+    - /context_packages
+    - /roleplay_outputs
+    - /supervision_reports
+    - /repair_requests
+    - /structured_result
+    - /final_output
+    - /memory_commit_log
+    - /warnings
+    - /stage_outputs
+    - /message_index
+  forbidden_paths:
+    - /agent_private
+stage_templates:
+  - stage_id: stage_historical_intake
+    stage_type: normal
+    goal: Parse user input into historical request, figures, timeline, task type, strictness, and missing fields.
+    required_inputs:
+      - user_input
+      - historical_figures
+    required_skills:
+      - historical_request_parsing_skill
+      - timeline_anchor_identification_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_timeline_anchor
+    stage_type: normal
+    goal: Compile timeline anchor, allowed knowledge, forbidden future, and counterfactual branch policy.
+    required_inputs:
+      - historical_request
+    required_skills:
+      - timeline_anchor_identification_skill
+      - timeline_boundary_check_skill
+      - counterfactual_branching_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_context_load
+    stage_type: normal
+    goal: Load historical context across politics, military, geography, economy, culture, and event background.
+    required_inputs:
+      - timeline_anchor
+    required_skills:
+      - historical_context_extraction_skill
+      - evidence_citation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_source_reliability
+    stage_type: normal
+    goal: Classify sources into official history, literary romance, folklore, modern research, user setting, and counterfactual.
+    required_inputs:
+      - historical_context
+    required_skills:
+      - source_reliability_assessment_skill
+      - evidence_citation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_figure_state_load
+    stage_type: normal
+    goal: Load each figure state at the timeline anchor, including identity, position, faction, goals, relationships, and knowledge boundary.
+    required_inputs:
+      - historical_figures
+      - timeline_boundary
+      - historical_context
+    required_skills:
+      - historical_figure_state_extraction_skill
+      - historical_figure_state_update_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_simulation_plan
+    stage_type: normal
+    goal: Recommend roleplay subtype and compile an executable simulation plan.
+    required_inputs:
+      - historical_request
+      - figure_states
+    required_skills:
+      - meeting_type_recommendation_skill
+      - historical_roleplay_planning_skill
+      - debate_structuring_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_context_package
+    stage_type: normal
+    goal: Build separate context packages for service agents and historical figure agents with future knowledge redacted.
+    required_inputs:
+      - historical_context
+      - timeline_boundary
+      - figure_states
+      - roleplay_plan
+    required_skills:
+      - context_packaging_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_roleplay_execution
+    stage_type: turn_mode
+    goal: Invoke configured historical figure agents to produce time-bounded roleplay responses or actions.
+    turn_policy:
+      max_turns: 2
+      stop_condition: max_turns_reached
+      convergence_strategy: bounded_rounds
+    required_inputs:
+      - context_packages.figure_contexts
+    required_skills:
+      - bdi_reasoning_skill
+      - ooda_reasoning_skill
+      - political_interest_reasoning_skill
+      - military_strategy_reasoning_skill
+      - diplomacy_reasoning_skill
+      - candidate_action_generation_skill
+    completion_criteria:
+      type: all_agents_invoked
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_supervisor_evaluation
+    stage_type: normal
+    goal: Evaluate roleplay outputs for era cognition, historical consistency, voice consistency, reasoning plausibility, and derailment.
+    required_inputs:
+      - roleplay_outputs
+      - timeline_boundary
+      - historical_context
+      - figure_states
+    required_skills:
+      - era_cognitive_boundary_check_skill
+      - historical_fact_consistency_check_skill
+      - source_reliability_assessment_skill
+      - voice_consistency_check_skill
+      - behavior_scoring_skill
+      - anti_derailment_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_repair
+    stage_type: normal
+    goal: Repair outputs that violate timeline, source, voice, or plausibility constraints.
+    required_inputs:
+      - roleplay_outputs
+      - supervision_reports
+    required_skills:
+      - consistency_repair_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_result_structuring
+    stage_type: normal
+    goal: Structure approved roleplay outputs into transcript, positions, conflicts, evidence notes, and uncertainty notes.
+    required_inputs:
+      - roleplay_outputs
+      - supervision_reports
+      - repair_requests
+    required_skills:
+      - final_output_structuring_skill
+      - evidence_citation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_final_output
+    stage_type: normal
+    goal: Produce the user-facing historical roleplay result with response, evidence/source notes, boundary notes, and supervision summary.
+    required_inputs:
+      - structured_result
+    required_skills:
+      - final_output_structuring_skill
+    completion_criteria:
+      type: final_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - final_output
+  - stage_id: stage_memory_commit
+    stage_type: normal
+    goal: Commit reusable historical context, figure state references, supervision outcomes, and final output summary.
+    required_inputs:
+      - final_output
+    required_skills:
+      - state_update_skill
+      - historical_figure_state_update_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - memory_commit
+trace_policy:
+  record_types:
+    - meeting_type.recommended
+    - manifest.compiled
+    - stage.started
+    - agent.invoked
+    - message.created
+    - event.published
+    - action.proposed
+    - state.patch.committed
+    - quality_gate.evaluated
+    - memory.commit.requested
