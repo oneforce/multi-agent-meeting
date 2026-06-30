@@ -149,6 +149,8 @@ export class ActionStatePatchPipeline {
     const intake = this.receiveActionProposal(action, request);
     const action_validation_result = this.validateActionProposal(action, request.action_contract ?? {});
     if (!action_validation_result.valid) {
+      console.error("DEBUG action_schema_invalid:", JSON.stringify(action_validation_result, null, 2));
+      console.error("DEBUG action_proposal:", JSON.stringify(action, null, 2));
       return this.rejectAction(request, "action_schema_invalid", { intake, action_validation_result });
     }
 

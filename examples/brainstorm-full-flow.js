@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { InteractiveDebugger } from "../src/modules/debug-interactive/index.js";
 import {
   ActionStatePatchPipeline,
   AgentInvocationGateway,
@@ -446,6 +447,8 @@ export async function runBrainstormFullFlow({
   const eventService = new EventService({ trace });
   const messageSystem = new MessageSystem({ trace, eventService });
   const outputProtocol = new AgentOutputProtocol({ trace });
+  const interactiveDebugger = process.env.DEBUG_MODE === "interactive" ? new InteractiveDebugger() : null;
+
   const actionPipeline = new ActionStatePatchPipeline({ trace, transactionManager });
   const kernel = new RuntimeKernel({
     trace,
@@ -555,7 +558,8 @@ export async function runBrainstormFullFlow({
       timeline,
       contextLedger,
       liveLogger,
-      agentRegistry
+      agentRegistry,
+      interactiveDebugger
     });
     stageSummaries.push(stageSummary);
     if (debugTreeMode === "stage") {
@@ -601,14 +605,17 @@ export async function runBrainstormFullFlow({
     artifact_ref: finalArtifact.artifact_ref
   });
 
-  const selectedIdea = current.state.final_output.selected_concepts[0];
-  const selectedCandidate = modules.candidates.list({ meeting_id: MEETING_ID })
-    .find((candidate) => candidate.candidate.idea_id === selectedIdea.idea_id);
-  if (selectedCandidate) {
-    modules.candidates.selectCandidate({
-      candidate_id: selectedCandidate.candidate_id,
-      reason: "highest impact-feasibility balance"
-    });
+  let selectedCandidate;
+  const selectedIdea = current.state.final_output?.selected_concepts?.[0];
+  if (selectedIdea) {
+    selectedCandidate = modules.candidates.list({ meeting_id: MEETING_ID })
+      .find((candidate) => candidate.candidate.idea_id === selectedIdea.idea_id);
+    if (selectedCandidate) {
+      modules.candidates.selectCandidate({
+        candidate_id: selectedCandidate.candidate_id,
+        reason: "highest impact-feasibility balance"
+      });
+    }
   }
 
   const finalStageOutput = modules.outputs.createStageOutput({
@@ -710,6 +717,11 @@ export async function runBrainstormFullFlow({
       logWriter(JSON.stringify(summary, null, 2));
     }
   }
+
+  if (interactiveDebugger) {
+    interactiveDebugger.close();
+  }
+
   return summary;
 }
 
@@ -728,8 +740,22 @@ async function runBrainstormStage({
   timeline,
   contextLedger,
   liveLogger = createLiveExecutionTreeLogger(),
-  agentRegistry = brainstormAgentRegistry
+  agentRegistry = brainstormAgentRegistry,
+  interactiveDebugger
 }) {
+  if (interactiveDebugger) {
+    await interactiveDebugger.breakpoint("before_stage", { 
+      MEETING_ID, 
+      stage, 
+      stateStore,
+      messageSystem,
+      agentRegistry,
+      modules,
+      trace,
+      manifest
+    });
+  }
+
   syncControllerState(controller, stateStore);
   mustOk(controller.startStage({
     meeting_id: MEETING_ID,
@@ -829,6 +855,11 @@ async function runBrainstormStage({
         context_view: contextView,
         trace_context: TRACE_CONTEXT
       }).invocation_request;
+
+      if (interactiveDebugger) {
+        await interactiveDebugger.breakpoint("before_agent", { agent_id: dispatch.agent_id });
+      }
+
       const gatewayResult = mustOk(await modules.gateway.invokeAgentAsync({
         invocation_request: invocationRequest,
         permission_snapshot: permissionSnapshot,
@@ -839,7 +870,8 @@ async function runBrainstormStage({
             turn_id: turnId,
             turn_index: turnIndex,
             turn_count: turnCount
-          }
+          },
+          _debugger: interactiveDebugger
         }
       }), `${stage.stage_id} ${turnId} invoke ${dispatch.agent_id}`);
       const rawOutput = gatewayResult.latest_agent_output;
@@ -1633,7 +1665,7 @@ function createStagePayload(stageId, state) {
     },
     stage_first_divergence: {
       completed: true,
-      raw_idea_count: state.ideas.raw.length,
+      raw_idea_count: state.ideas.raw?.length || 0,
       raw_ideas: state.ideas.raw
     },
     stage_divergence_quality_check: {
@@ -1645,13 +1677,13 @@ function createStagePayload(stageId, state) {
     },
     stage_second_divergence: {
       completed: true,
-      raw_idea_count: state.ideas.raw.length,
+      raw_idea_count: state.ideas.raw?.length || 0,
       raw_ideas: state.ideas.raw
     },
     stage_structure: {
       completed: true,
-      structured_idea_count: state.ideas.structured.length,
-      cluster_count: state.ideas.clusters.length,
+      structured_idea_count: state.ideas.structured?.length || 0,
+      cluster_count: state.ideas.clusters?.length || 0,
       structured_ideas: state.ideas.structured,
       clusters: state.ideas.clusters
     },
@@ -1661,12 +1693,12 @@ function createStagePayload(stageId, state) {
     },
     stage_evaluate: {
       completed: true,
-      evaluation_count: state.ideas.evaluations.length,
+      evaluation_count: state.ideas.evaluations?.length || 0,
       evaluations: state.ideas.evaluations
     },
     stage_select: {
       completed: true,
-      final_candidate_count: state.final_candidates.length,
+      final_candidate_count: state.final_candidates?.length || 0,
       final_candidates: state.final_candidates,
       decision: state.decision
     },

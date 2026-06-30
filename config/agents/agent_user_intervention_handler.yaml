@@ -22,8 +22,8 @@ output_contract:
   allowed_output_types:
     - action_intent
     - claim
-  required_output: action_intent for /user_interventions.
+  required_output: "If no user intervention, output claim. Otherwise, output action_intent (action_type: append_state, path: /user_interventions)."
 stage_prompts:
   user_intervention:
     objective: Parse user intervention into a runtime patch intent.
-    required_output: action_intent append_state to /user_interventions.
+    required_output: "action_intent (action_type: append_state, path: /user_interventions)"

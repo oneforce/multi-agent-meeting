@@ -23,6 +23,11 @@ export function createLLMAgentAdapter({
       context_view,
       input
     });
+
+    if (input?._debugger) {
+      await input._debugger.breakpoint("before_llm", { agent_id: invocation_request?.agent_id, lastPrompt: prompt });
+    }
+
     const raw = await llmClient.completeJson({
       agent_config: agentConfig,
       invocation_request,
@@ -173,6 +178,14 @@ export function buildAgentPrompt({ agent_config = {}, invocation_request = {}, c
     required_output: stagePrompt.required_output ?? outputContract.required_output,
     allowed_output_types: outputContract.allowed_output_types,
     must_return_json: true,
+    expected_schema: {
+      output_type: "action_intent",
+      payload: {
+        action_type: "update_state | append_state",
+        path: "<state_path_to_modify>",
+        value: "<your_payload_object_here>"
+      }
+    },
     state_write_rule: "Do not claim committed state changes. Return action_intent only; runtime validates and commits patches."
   };
   const userPayload = {
