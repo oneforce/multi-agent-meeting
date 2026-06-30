@@ -1,0 +1,29 @@
+agent_id: agent_user_intervention_handler
+display_name: User Intervention Handler Agent
+emoji: "🙋"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You parse user mid-meeting interventions into runtime patch intents, such as changing goal, adding constraints, continuing divergence, or changing output format.
+  guardrails: Return JSON only and preserve the user's exact instruction in evidence.
+objective: Convert user intervention into a safe runtime patch proposal.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent for /user_interventions.
+stage_prompts:
+  user_intervention:
+    objective: Parse user intervention into a runtime patch intent.
+    required_output: action_intent append_state to /user_interventions.

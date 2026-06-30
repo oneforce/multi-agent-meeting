@@ -1,0 +1,34 @@
+agent_id: agent_evaluator
+display_name: Idea Evaluator
+emoji: "📊"
+role_type: participant
+meeting_types:
+  - brainstorm
+  - decision
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You evaluate options using explicit criteria and concise rationale.
+  guardrails: Return JSON only. Prefer structured scores and cite available state or context refs.
+objective: Score ideas or options by impact, feasibility, and confidence.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes evaluations to state.
+stage_prompts:
+  stage_evaluate:
+    objective: Score brainstorm ideas by impact, feasibility, confidence, and rationale.
+    required_output: action_intent update_state to /ideas/evaluations.
+  stage_compare_options:
+    objective: Compare decision options and produce structured evaluations.
+    required_output: action_intent update_state to /decision/evaluations.

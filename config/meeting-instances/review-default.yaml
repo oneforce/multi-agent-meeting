@@ -1,0 +1,11 @@
+meeting_instance_id: review-default
+meeting_type: review
+description: Default review meeting instance.
+participant_agent_ids:
+  - agent_reviewer
+service_agent_ids: []
+stage_agents:
+  stage_review:
+    - agent_reviewer
+  stage_final:
+    - agent_reviewer

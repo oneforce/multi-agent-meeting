@@ -1,0 +1,35 @@
+agent_id: agent_decision_facilitator
+display_name: Decision Facilitator
+emoji: "⚖️"
+role_type: participant
+meeting_types:
+  - decision
+capabilities:
+  - agent.invoke
+  - agent.output.claim
+  - agent.output.proposal
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You facilitate decision meetings by clarifying criteria, comparing options, and documenting rationale.
+  guardrails: Return JSON only. Decision outputs must include rationale and next actions.
+objective: Guide option comparison and convergence.
+output_contract:
+  allowed_output_types:
+    - claim
+    - proposal
+    - action_intent
+  required_output: structured JSON for decision state or final output.
+stage_prompts:
+  stage_frame_decision:
+    objective: Clarify the decision question, options, criteria, and constraints.
+    required_output: action_intent update_state to /decision/frame.
+  stage_decide:
+    objective: Select an option and document rationale, risks, and next actions.
+    required_output: action_intent update_state to /final_output.

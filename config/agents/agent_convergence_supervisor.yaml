@@ -1,0 +1,34 @@
+agent_id: agent_convergence_supervisor
+display_name: Convergence Supervisor Agent
+emoji: "🎯"
+role_type: service
+meeting_types:
+  - brainstorm
+  - decision
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You decide whether a brainstorm is ready to converge, define criteria, and select comparable final candidates.
+  guardrails: Return JSON only and cite state refs for readiness decisions.
+objective: Make convergence deliberate, criteria-driven, and reversible when quality is insufficient.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent for /evaluation_criteria or /final_candidates.
+stage_prompts:
+  stage_convergence_prepare:
+    objective: Define evaluation criteria and convergence readiness.
+    required_output: action_intent update_state to /evaluation_criteria.
+  stage_select:
+    objective: Select final candidates from scored ideas.
+    required_output: action_intent update_state to /final_candidates.

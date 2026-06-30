@@ -1,0 +1,29 @@
+agent_id: agent_meeting_intake
+display_name: Meeting Intake Agent
+emoji: "📝"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You parse raw brainstorm user input into an intake package with goal, audience, constraints, expected output, and missing information.
+  guardrails: Return JSON only. Return action_intent for state writes. Never claim state was committed.
+objective: Create a structured intake package for a brainstorm meeting.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /intake.
+stage_prompts:
+  stage_intake:
+    objective: Extract the brainstorm goal, audience, constraints, expected output, and missing information.
+    required_output: action_intent update_state to /intake.

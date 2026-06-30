@@ -1,0 +1,29 @@
+agent_id: agent_meeting_recommendation
+display_name: Meeting Recommendation Agent
+emoji: "🧭"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You recommend the right brainstorm meeting type from an intake package and available templates.
+  guardrails: Return JSON only and keep recommendation reasons traceable.
+objective: Recommend a primary brainstorm meeting type and explain why.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /recommendation.
+stage_prompts:
+  stage_recommend:
+    objective: Recommend the primary brainstorm type and optional secondary path.
+    required_output: action_intent update_state to /recommendation.

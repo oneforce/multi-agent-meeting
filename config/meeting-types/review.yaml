@@ -1,0 +1,83 @@
+template_id: template_review_test
+template_version: 1.0.0
+meeting_category: evaluation
+meeting_type: review
+meeting_variant: traceable_claim_risk_review
+goal: Review a campaign plan with traceable claims and risks.
+keywords:
+  - review
+  - 评审
+  - risk
+  - campaign
+domain_tags:
+  - review
+  - risk
+object_types:
+  - campaign
+default_output_contract:
+  allowed_output_types:
+    - speech
+    - claim
+    - proposal
+    - risk_claim
+    - action_intent
+  required_fields:
+    claim:
+      - claim
+    risk_claim:
+      - risk
+    action_intent:
+      - action_type
+  evidence_policy:
+    require_for_types:
+      - claim
+      - risk_claim
+      - proposal
+protocol:
+  message_to_event:
+    claim: claim.made
+    risk_claim: risk.identified
+    proposal: proposal.created
+    action_intent: action.proposed
+state:
+  allowed_paths:
+    - /runtime
+    - /stages
+    - /stage_outputs
+    - /message_index
+    - /risk
+    - /decision
+    - /final_output
+  forbidden_paths:
+    - /agent_private
+stage_templates:
+  - stage_id: stage_review
+    stage_type: normal
+    goal: Collect review claims and risks.
+    required_inputs:
+      - brief
+    completion_criteria:
+      type: all_agents_invoked
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+  - stage_id: stage_final
+    stage_type: normal
+    goal: Finalize reviewed output.
+    required_inputs: []
+    completion_criteria:
+      type: final_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - final_output
+trace_policy:
+  record_types:
+    - agent.output
+    - message.created
+    - event.created
+    - patch.proposed
+    - transaction.committed

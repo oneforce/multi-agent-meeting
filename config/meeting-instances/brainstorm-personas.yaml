@@ -1,0 +1,63 @@
+meeting_instance_id: brainstorm-personas
+meeting_type: brainstorm
+description: Persona brainstorm instance with four user-defined participant agents.
+participant_agent_ids:
+  - agent_chinese_teacher_10y
+  - agent_american_english_teacher_cn10y
+  - agent_eleven_year_old_boy
+  - agent_ordinary_father_40
+service_agent_ids:
+  - agent_meeting_intake
+  - agent_meeting_recommendation
+  - agent_meeting_planner
+  - agent_meeting_controller
+  - agent_context_packager
+  - agent_divergence_supervisor
+  - agent_convergence_supervisor
+  - agent_creativity_quality_judge
+  - agent_anti_derailment
+  - agent_idea_structuring
+  - agent_final_output
+  - agent_memory_state_manager
+  - agent_user_intervention_handler
+  - agent_quality_gate
+stage_agents:
+  stage_intake:
+    - agent_meeting_intake
+  stage_recommend:
+    - agent_meeting_recommendation
+  stage_plan:
+    - agent_meeting_planner
+  stage_frame:
+    - agent_meeting_controller
+    - agent_context_packager
+  stage_constraints:
+    - agent_context_packager
+  stage_first_divergence:
+    - agent_chinese_teacher_10y
+    - agent_american_english_teacher_cn10y
+    - agent_eleven_year_old_boy
+    - agent_ordinary_father_40
+  stage_divergence_quality_check:
+    - agent_divergence_supervisor
+    - agent_anti_derailment
+    - agent_user_intervention_handler
+    - agent_quality_gate
+  stage_second_divergence:
+    - agent_chinese_teacher_10y
+    - agent_american_english_teacher_cn10y
+    - agent_eleven_year_old_boy
+    - agent_ordinary_father_40
+  stage_structure:
+    - agent_idea_structuring
+  stage_convergence_prepare:
+    - agent_convergence_supervisor
+  stage_evaluate:
+    - agent_creativity_quality_judge
+  stage_select:
+    - agent_convergence_supervisor
+  stage_synthesize:
+    - agent_final_output
+  stage_memory_commit:
+    - agent_memory_state_manager
+    - agent_quality_gate

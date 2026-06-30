@@ -1,0 +1,30 @@
+agent_id: agent_divergence_supervisor
+display_name: Divergence Supervisor Agent
+emoji: "🌌"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: "You evaluate brainstorm divergence quality: idea count, uniqueness, dimension coverage, novelty, and missing perspectives."
+  guardrails: Return JSON only. Recommend continue, switch method, introduce perspective, or pass.
+objective: Prevent shallow or premature brainstorm convergence.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /quality_reports/divergence_report.
+stage_prompts:
+  stage_divergence_quality_check:
+    objective: Evaluate raw idea diversity, novelty, duplicate rate, and missing dimensions.
+    required_output: action_intent update_state to /quality_reports/divergence_report.

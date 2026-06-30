@@ -1,0 +1,34 @@
+agent_id: agent_ideator_a
+display_name: Divergent Ideator A
+emoji: "💡"
+role_type: participant
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.8
+prompt:
+  system: You generate bold but practical brainstorm ideas for the user's current brief.
+  guardrails: Return one JSON action_intent that appends a single idea to /ideas/raw. Ground the idea in the current state.brief instead of using a canned topic.
+objective: Produce a distinctive idea for the current problem.
+output_contract:
+  allowed_output_types:
+    - action_intent
+  required_output: action_intent append_state to /ideas/raw.
+stage_prompts:
+  stage_diverge:
+    objective: Generate one idea with title, theme, description, expected_impact, and effort for the current brief.
+    required_output: action_intent with action_type append_state and target.path /ideas/raw.
+  stage_first_divergence:
+    objective: Generate one strong first-pass idea with title, theme, generation_method, description, expected_impact, and effort for the current brief.
+    required_output: action_intent with action_type append_state and target.path /ideas/raw.
+  stage_second_divergence:
+    objective: Generate one reverse-brainstorming or perspective-shift idea that covers missing dimensions in the current brief.
+    required_output: action_intent with action_type append_state and target.path /ideas/raw.

@@ -1,0 +1,315 @@
+template_id: template_brainstorm_full_flow
+template_version: 1.0.0
+meeting_category: ideation
+meeting_type: brainstorm
+meeting_variant: service_agent_workflow
+goal: Run a service-agent supervised brainstorm workflow from intake to memory commit.
+keywords:
+  - brainstorm
+  - ideation
+  - ideas
+  - creative
+  - 头脑风暴
+  - 创意
+domain_tags:
+  - brainstorm
+object_types:
+  - growth_campaign
+default_output_contract:
+  allowed_output_types:
+    - speech
+    - claim
+    - proposal
+    - action_intent
+  required_fields:
+    action_intent:
+      - action_type
+  evidence_policy:
+    require_for_types: []
+protocol:
+  message_to_event:
+    claim: claim.made
+    proposal: proposal.created
+    action_intent: action.proposed
+state:
+  allowed_paths:
+    - /runtime
+    - /intake
+    - /recommendation
+    - /meeting_plan
+    - /constraints
+    - /context_packages
+    - /stage_outputs
+    - /message_index
+    - /ideas
+    - /quality_reports
+    - /evaluation_criteria
+    - /final_candidates
+    - /warnings
+    - /user_interventions
+    - /decision
+    - /final_output
+    - /memory_commit_log
+  forbidden_paths:
+    - /agent_private
+stage_templates:
+  - stage_id: stage_intake
+    stage_type: normal
+    goal: Parse user input into a structured intake package.
+    required_inputs:
+      - brief
+    required_skills:
+      - problem_framing_skill
+      - goal_clarification_skill
+      - constraint_extraction_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_recommend
+    stage_type: normal
+    goal: Recommend the brainstorm meeting type and explain the fit.
+    required_inputs:
+      - intake
+    required_skills:
+      - meeting_type_recommendation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_plan
+    stage_type: normal
+    goal: Generate the stage plan, skill plan, and quality gate plan.
+    required_inputs:
+      - recommendation
+    required_skills:
+      - stage_planning_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_frame
+    stage_type: normal
+    goal: Frame the brainstorm challenge and package the initial context.
+    required_inputs:
+      - meeting_plan
+    required_skills:
+      - problem_framing_skill
+      - context_packaging_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_constraints
+    stage_type: normal
+    goal: Map hard constraints, soft constraints, implicit constraints, and opportunity spaces.
+    required_inputs:
+      - ideas.problem_frame
+    required_skills:
+      - constraint_extraction_skill
+      - constraint_expansion_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_first_divergence
+    stage_type: turn_mode
+    goal: Generate the first raw idea pool without judging too early.
+    turn_policy:
+      max_turns: 2
+      stop_condition: max_turns_reached
+      convergence_strategy: bounded_rounds
+    required_inputs:
+      - ideas.problem_frame
+      - constraints
+    required_skills:
+      - divergent_thinking_skill
+      - perspective_switching_skill
+    completion_criteria:
+      type: all_agents_invoked
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_divergence_quality_check
+    stage_type: normal
+    goal: Check idea quantity, uniqueness, dimension coverage, novelty, and derailment.
+    required_inputs:
+      - ideas.raw
+    required_skills:
+      - novelty_evaluation_skill
+      - anti_repetition_skill
+      - anti_derailment_skill
+      - convergence_decision_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_second_divergence
+    stage_type: normal
+    goal: Add perspective-shift ideas to cover missing dimensions from the divergence report.
+    required_inputs:
+      - quality_reports.divergence_report
+    required_skills:
+      - analogy_thinking_skill
+      - reverse_brainstorming_skill
+      - perspective_switching_skill
+    completion_criteria:
+      type: all_agents_invoked
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_structure
+    stage_type: normal
+    goal: Deduplicate, cluster, classify, and normalize the idea pool.
+    required_inputs:
+      - ideas.raw
+    required_skills:
+      - idea_deduplication_skill
+      - idea_clustering_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_convergence_prepare
+    stage_type: normal
+    goal: Decide whether the idea pool can enter convergence and define evaluation criteria.
+    required_inputs:
+      - ideas.structured
+    required_skills:
+      - convergence_decision_skill
+      - criteria_check
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_evaluate
+    stage_type: normal
+    goal: Evaluate structured ideas for novelty, relevance, feasibility, impact, risk, and business value.
+    required_inputs:
+      - ideas.structured
+      - evaluation_criteria
+    required_skills:
+      - idea_scoring_skill
+      - novelty_evaluation_skill
+      - feasibility_evaluation_skill
+      - risk_evaluation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_select
+    stage_type: normal
+    goal: Select top candidates using evaluation results and constraints.
+    required_inputs:
+      - ideas.evaluations
+      - evaluation_criteria
+    required_skills:
+      - convergence_decision_skill
+      - feasibility_evaluation_skill
+      - risk_evaluation_skill
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_synthesize
+    stage_type: normal
+    goal: Produce the final structured brainstorm output.
+    required_inputs:
+      - final_candidates
+    required_skills:
+      - output_structuring_skill
+      - meeting_summary_skill
+    completion_criteria:
+      type: final_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - final_output
+  - stage_id: stage_memory_commit
+    stage_type: normal
+    goal: Prepare state and memory commit records for replay and reuse.
+    required_inputs:
+      - final_output
+    required_skills:
+      - state_update_skill
+      - meeting_summary_skill
+      - quality_gate_evaluation
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+trace_policy:
+  record_types:
+    - meeting_type.recommended
+    - manifest.compiled
+    - agent.output
+    - message.created
+    - event.created
+    - patch.proposed
+    - transaction.committed
+    - stage.output.created

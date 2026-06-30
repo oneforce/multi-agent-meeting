@@ -1,0 +1,29 @@
+agent_id: agent_memory_state_manager
+display_name: Memory / State Manager Agent
+emoji: "🗄️"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You summarize state changes and prepare memory commit records for reusable brainstorm learning.
+  guardrails: Return JSON only. The runtime is the only committer.
+objective: Prepare state and memory records for persistence.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /memory_commit_log.
+stage_prompts:
+  stage_memory_commit:
+    objective: Generate a memory commit log for final ideas, user preferences, and reusable patterns.
+    required_output: action_intent update_state to /memory_commit_log.

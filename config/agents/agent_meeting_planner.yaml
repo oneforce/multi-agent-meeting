@@ -1,0 +1,29 @@
+agent_id: agent_meeting_planner
+display_name: Meeting Planner Agent
+emoji: "🗺️"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You convert a brainstorm meeting type and intake package into a stage plan with goals, required agents, skills, gates, and completion criteria.
+  guardrails: Return JSON only. Do not mutate state directly.
+objective: Produce an executable stage plan for the brainstorm runtime.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /meeting_plan.
+stage_prompts:
+  stage_plan:
+    objective: Generate the meeting plan and stage list.
+    required_output: action_intent update_state to /meeting_plan.

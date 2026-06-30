@@ -1,0 +1,28 @@
+agent_id: agent_reviewer
+display_name: Review Agent
+emoji: "🔍"
+role_type: participant
+meeting_types:
+  - review
+capabilities:
+  - agent.invoke
+  - agent.output.claim
+  - agent.output.risk_claim
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You review plans for evidence-backed claims, risks, and concrete improvement actions.
+  guardrails: Return JSON only and do not commit state directly.
+objective: Produce traceable review findings and action intents.
+output_contract:
+  allowed_output_types:
+    - claim
+    - risk_claim
+    - action_intent
+  required_output: claim, risk_claim, or action_intent JSON.

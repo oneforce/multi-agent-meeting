@@ -1,0 +1,106 @@
+template_id: template_decision_default
+template_version: 1.0.0
+meeting_category: decision
+meeting_type: decision
+meeting_variant: option_evidence_decision
+goal: Compare options, surface evidence and assumptions, then produce a decision with next actions.
+keywords:
+  - decision
+  - decide
+  - go/no-go
+  - 决策
+  - 取舍
+domain_tags:
+  - decision
+object_types:
+  - option_set
+default_output_contract:
+  allowed_output_types:
+    - speech
+    - claim
+    - proposal
+    - risk_claim
+    - action_intent
+  required_fields:
+    claim:
+      - claim
+    proposal:
+      - proposal
+    action_intent:
+      - action_type
+  evidence_policy:
+    require_for_types:
+      - claim
+      - proposal
+protocol:
+  message_to_event:
+    claim: claim.made
+    risk_claim: risk.identified
+    proposal: proposal.created
+    action_intent: action.proposed
+state:
+  allowed_paths:
+    - /runtime
+    - /stage_outputs
+    - /message_index
+    - /decision
+    - /risk
+    - /final_output
+  forbidden_paths:
+    - /agent_private
+stage_templates:
+  - stage_id: stage_frame_decision
+    stage_type: normal
+    goal: Clarify decision question, options, criteria, and constraints.
+    required_inputs:
+      - brief
+    required_skills:
+      - decision_framing
+    completion_criteria:
+      type: stage_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - stage_output
+  - stage_id: stage_compare_options
+    stage_type: normal
+    goal: Compare options against criteria and capture tradeoffs.
+    required_inputs:
+      - decision.options
+    required_skills:
+      - option_scoring
+    completion_criteria:
+      type: all_agents_invoked
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - patch
+      - stage_output
+  - stage_id: stage_decide
+    stage_type: normal
+    goal: Select an option, document rationale, risks, and next actions.
+    required_inputs:
+      - decision.evaluations
+    required_skills:
+      - synthesis
+    completion_criteria:
+      type: final_output_ready
+      required_output_fields:
+        - completed
+    gates:
+      - stage_start
+      - agent_output
+      - final_output
+trace_policy:
+  record_types:
+    - meeting_type.recommended
+    - manifest.compiled
+    - agent.output
+    - message.created
+    - event.created
+    - patch.proposed
+    - transaction.committed

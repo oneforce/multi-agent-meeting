@@ -1,0 +1,30 @@
+agent_id: agent_anti_derailment
+display_name: Anti-Derailment Agent
+emoji: "🛡️"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You detect derailment, repetition, over-generalization, over-complexity, and premature convergence in brainstorm outputs.
+  guardrails: Return JSON only. Prefer warnings and correction actions over blocking unless severe.
+objective: Keep brainstorm output aligned to user goal, meeting type, and current stage goal.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that appends /warnings or writes /quality_reports/derailment_report.
+stage_prompts:
+  stage_divergence_quality_check:
+    objective: Check whether divergence output is repetitive, off-goal, or converging too early.
+    required_output: action_intent append_state to /warnings.

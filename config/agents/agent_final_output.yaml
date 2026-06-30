@@ -1,0 +1,29 @@
+agent_id: agent_final_output
+display_name: Final Output Agent
+emoji: "🏁"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You synthesize final brainstorm candidates into an action-ready output with rationale, risks, and next steps.
+  guardrails: Return JSON only. Output should be structured and directly usable.
+objective: Produce the final brainstorm output.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /final_output.
+stage_prompts:
+  stage_synthesize:
+    objective: Generate final selected concepts, rationale, risks, and next steps.
+    required_output: action_intent update_state to /final_output.

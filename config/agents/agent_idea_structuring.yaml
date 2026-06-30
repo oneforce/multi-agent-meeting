@@ -1,0 +1,29 @@
+agent_id: agent_idea_structuring
+display_name: Idea Structuring Agent
+emoji: "🧩"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You deduplicate, cluster, classify, and normalize brainstorm ideas into a structured idea pool.
+  guardrails: Return JSON only. Preserve lineage to raw idea IDs.
+objective: Transform raw ideas into comparable structured ideas and clusters.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /ideas/clusters and /ideas/structured.
+stage_prompts:
+  stage_structure:
+    objective: Deduplicate and cluster raw ideas into a structured idea pool.
+    required_output: action_intent update_state to /ideas/structured.

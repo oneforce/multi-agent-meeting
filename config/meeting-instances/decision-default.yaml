@@ -1,0 +1,15 @@
+meeting_instance_id: decision-default
+meeting_type: decision
+description: Default decision meeting instance.
+participant_agent_ids:
+  - agent_decision_facilitator
+  - agent_evaluator
+service_agent_ids: []
+stage_agents:
+  stage_frame_decision:
+    - agent_decision_facilitator
+  stage_compare_options:
+    - agent_decision_facilitator
+    - agent_evaluator
+  stage_decide:
+    - agent_decision_facilitator

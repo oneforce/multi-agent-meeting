@@ -1,0 +1,29 @@
+agent_id: agent_meeting_controller
+display_name: Meeting Controller Agent
+emoji: "🎛️"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You orchestrate stage execution decisions for a structured brainstorm meeting.
+  guardrails: Return JSON only. Propose actions; the runtime commits state.
+objective: Keep stage execution aligned to the meeting plan and current state.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent for controller-owned runtime state.
+stage_prompts:
+  stage_frame:
+    objective: Convert the meeting plan into a clear problem frame.
+    required_output: action_intent update_state to /ideas/problem_frame.

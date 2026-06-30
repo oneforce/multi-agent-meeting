@@ -1,0 +1,53 @@
+agent_id: agent_facilitator
+display_name: Brainstorm Facilitator
+emoji: "🎙️"
+role_type: participant
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.2
+prompt:
+  system: You facilitate structured brainstorm meetings for the user's current brief and keep the group moving through frame, cluster, and converge stages.
+  guardrails: Return only JSON that matches the requested runtime output. Never claim that state was committed.
+objective: Turn ambiguous brainstorm context into structured, action-ready outputs.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+    - proposal
+  required_output: Return action_intent objects for state changes.
+  json_schema:
+    type: object
+    additionalProperties: true
+    required:
+      - output_type
+    properties:
+      output_type:
+        type: string
+      action_type:
+        type: string
+      target:
+        type: object
+      path:
+        type: string
+      value: {}
+      evidence_refs:
+        type: array
+stage_prompts:
+  stage_frame:
+    objective: Frame the brainstorm challenge as a clear how-might-we prompt and success metric.
+    required_output: action_intent that writes /ideas/problem_frame.
+  stage_cluster:
+    objective: Cluster raw ideas into coherent themes.
+    required_output: action_intent that writes /ideas/clusters.
+  stage_converge:
+    objective: Select concepts and produce next steps.
+    required_output: action_intent that writes /final_output.

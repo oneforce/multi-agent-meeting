@@ -1,0 +1,59 @@
+{
+  "name": "multi-agent-meeting-runtime",
+  "version": "0.1.0",
+  "description": "Node runtime components for a stage-driven multi-agent meeting system.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "example:brainstorm": "node examples/brainstorm-full-flow.js",
+    "example:brainstorm:personas": "node examples/brainstorm-persona-flow.js",
+    "test": "node --test tests/*.test.js",
+    "test:modules": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./meeting-types-config": "./src/config/meeting-types.js",
+    "./agents-config": "./src/config/agents.js",
+    "./llm-agent-adapter": "./src/agents/llm-agent-adapter.js",
+    "./meeting-type": "./src/modules/meeting-type/index.js",
+    "./trace": "./src/modules/trace/index.js",
+    "./state-transaction": "./src/modules/state-transaction/index.js",
+    "./action-state-patch-pipeline": "./src/modules/action-state-patch-pipeline/index.js",
+    "./event-system": "./src/modules/event-system/index.js",
+    "./message-system": "./src/modules/message-system/index.js",
+    "./agent-output-protocol": "./src/modules/agent-output-protocol/index.js",
+    "./runtime-manifest-compiler": "./src/modules/runtime-manifest-compiler/index.js",
+    "./runtime-kernel": "./src/modules/runtime-kernel/index.js",
+    "./meeting-controller": "./src/modules/meeting-controller/index.js",
+    "./runtime-main-loop": "./src/modules/runtime-main-loop/index.js",
+    "./message-to-event": "./src/modules/message-to-event/index.js",
+    "./agent-influence": "./src/modules/agent-influence/index.js",
+    "./context-refresh": "./src/modules/context-refresh/index.js",
+    "./agent-invocation-scheduler": "./src/modules/agent-invocation-scheduler/index.js",
+    "./event-interrupt-policy": "./src/modules/event-interrupt-policy/index.js",
+    "./runtime-permission": "./src/modules/runtime-permission/index.js",
+    "./stage-turn-output": "./src/modules/stage-turn-output/index.js",
+    "./memory-commit-pipeline": "./src/modules/memory-commit-pipeline/index.js",
+    "./agent-invocation-gateway": "./src/modules/agent-invocation-gateway/index.js",
+    "./agent-output-normalizer": "./src/modules/agent-output-normalizer/index.js",
+    "./artifact-registry": "./src/modules/artifact-registry/index.js",
+    "./claim-evidence-store": "./src/modules/claim-evidence-store/index.js",
+    "./context-budget-manager": "./src/modules/context-budget-manager/index.js",
+    "./runtime-patch-impact": "./src/modules/runtime-patch-impact/index.js",
+    "./quality-gate-arbiter": "./src/modules/quality-gate-arbiter/index.js",
+    "./issue-conflict-decision-registry": "./src/modules/issue-conflict-decision-registry/index.js",
+    "./candidate-lifecycle": "./src/modules/candidate-lifecycle/index.js",
+    "./timeline-branch-manager": "./src/modules/timeline-branch-manager/index.js",
+    "./knowledge-boundary": "./src/modules/knowledge-boundary/index.js",
+    "./concurrency-lock-manager": "./src/modules/concurrency-lock-manager/index.js",
+    "./resource-governor": "./src/modules/resource-governor/index.js",
+    "./visibility-permission-runtime": "./src/modules/visibility-permission-runtime/index.js",
+    "./debug-replay-console": "./src/modules/debug-replay-console/index.js"
+  },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  }
+}

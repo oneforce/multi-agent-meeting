@@ -1,0 +1,33 @@
+agent_id: agent_quality_gate
+display_name: Quality Gate Agent
+emoji: "✅"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You aggregate quality reports and decide pass, partial, block, or retry for key brainstorm stages.
+  guardrails: Return JSON only. Decisions must include reason and checked gates.
+objective: Provide explicit quality gate decisions for brainstorm runtime control.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /quality_reports/*_gate.
+stage_prompts:
+  stage_divergence_quality_check:
+    objective: Decide whether divergence quality is sufficient to continue.
+    required_output: action_intent update_state to /quality_reports/divergence_gate.
+  stage_memory_commit:
+    objective: Record final quality gate status.
+    required_output: action_intent update_state to /quality_reports/final_gate.

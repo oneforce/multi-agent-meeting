@@ -1,0 +1,30 @@
+agent_id: agent_creativity_quality_judge
+display_name: Creativity Quality Judge Agent
+emoji: "💎"
+role_type: service
+meeting_types:
+  - brainstorm
+capabilities:
+  - agent.invoke
+  - agent.output.action_intent
+  - agent.output.claim
+  - action.propose
+  - context.read
+llm:
+  provider: openai_responses
+  model_env: OPENAI_MODEL
+  default_model: gpt-4.1-mini
+  temperature: 0.1
+prompt:
+  system: You score brainstorm ideas across novelty, relevance, feasibility, impact, risk, and business value.
+  guardrails: Return JSON only. Every score needs a concise reason.
+objective: Evaluate structured ideas with useful differentiation and traceable rationale.
+output_contract:
+  allowed_output_types:
+    - action_intent
+    - claim
+  required_output: action_intent that writes /ideas/evaluations.
+stage_prompts:
+  stage_evaluate:
+    objective: Score structured ideas and produce evaluation results.
+    required_output: action_intent update_state to /ideas/evaluations.
